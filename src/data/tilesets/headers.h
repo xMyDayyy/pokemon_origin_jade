@@ -2550,4 +2550,15 @@ const struct Tileset gTileset_MtEmber_Hns =
     .metatileAttributes = gMetatileAttributes_MtEmber_Hns,
     .callback = InitTilesetAnim_MtEmber_Hns,
 };
+const struct Tileset gTileset_ViridianCity_Gym_Hns =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_ViridianCity_Gym_Hns,
+    .palettes = gTilesetPalettes_ViridianCity_Gym_Hns,
+    .metatiles = gMetatiles_ViridianCity_Gym_Hns,
+    .metatileAttributes = gMetatileAttributes_ViridianCity_Gym_Hns,
+    .callback = NULL,
+};
+
 #endif // IS_FRLG || IS_HNS

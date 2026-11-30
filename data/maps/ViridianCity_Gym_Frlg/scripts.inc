@@ -3,16 +3,22 @@ ViridianCity_Gym_Frlg_MapScripts::
 	.byte 0
 
 @ Origin Jade: Giovanni's gym as in FireRed. After his battle and HM06 the gym is
-@ closed until the Hoenn title (door in Viridian City), then Blue leads it and offers
-@ only his final battle. FLAG_TEMP_1 hides Blue outside that state.
+@ closed until the Hoenn title (door in Viridian City), then Blue leads it alone and
+@ offers only his final battle. FLAG_TEMP_1 hides Blue outside that state.
 ViridianCity_Gym_OnTransition::
 	call ViridianCity_EventScript_GetGymState
 	goto_if_eq VAR_RESULT, 2, ViridianCity_Gym_EventScript_SetBlueLeader
 	setflag FLAG_TEMP_1
 	end
 
+@ One-man gym from HnS (LAYOUT_VIRIDIAN_CITY_GYM_BLUE, same door and statue spots as
+@ the FireRed layout). FLAG_TEMP_2 hides the trainers and the gym guide, Blue stands
+@ on the leader's platform facing the door.
 ViridianCity_Gym_EventScript_SetBlueLeader::
+	setmaplayoutindex LAYOUT_VIRIDIAN_CITY_GYM_BLUE
+	setflag FLAG_TEMP_2
 	setflag FLAG_HIDE_VIRIDIAN_GIOVANNI
+	setobjectxyperm LOCALID_VIRIDIAN_GYM_BLUE, 17, 4
 	end
 
 @ Blue: final battle after the Hoenn title (TRAINER_BLUE_FINAL_HNS, fixed level 100),

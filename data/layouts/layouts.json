@@ -14842,6 +14842,18 @@
       "border_width": 2,
       "game_version": "hns",
       "layout_version": "frlg"
+    },
+    {
+      "id": "LAYOUT_VIRIDIAN_CITY_GYM_BLUE",
+      "name": "ViridianCity_Gym_Blue_Layout",
+      "width": 23,
+      "height": 24,
+      "primary_tileset": "gTileset_Johto_Building_Hns",
+      "secondary_tileset": "gTileset_ViridianCity_Gym_Hns",
+      "border_filepath": "data/layouts/ViridianCity_Gym/border.bin",
+      "blockdata_filepath": "data/layouts/ViridianCity_Gym/map.bin",
+      "game_version": "hns",
+      "layout_version": "hns"
     }
   ]
 }

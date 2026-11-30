@@ -29,7 +29,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Takashi",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -43,7 +43,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Yuji",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -57,7 +57,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Atsushi",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -71,7 +71,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Jason",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -85,7 +85,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "2",
       "script": "ViridianCity_Gym_EventScript_Cole",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -99,7 +99,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "2",
       "script": "ViridianCity_Gym_EventScript_Kiyo",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -113,7 +113,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Samuel",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "local_id": "LOCALID_VIRIDIAN_GIOVANNI",
@@ -142,7 +142,7 @@
       "trainer_type": "TRAINER_TYPE_NORMAL",
       "trainer_sight_or_berry_tree_id": "3",
       "script": "ViridianCity_Gym_EventScript_Warren",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "type": "object",
@@ -156,7 +156,7 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
       "script": "ViridianCity_Gym_EventScript_GymGuy",
-      "flag": "0"
+      "flag": "FLAG_TEMP_2"
     },
     {
       "local_id": "LOCALID_VIRIDIAN_GYM_BLUE",
