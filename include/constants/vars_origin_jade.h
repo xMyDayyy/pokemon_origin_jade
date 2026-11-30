@@ -103,6 +103,8 @@
 // ---------------------------------------------------------------------
 // Cross-region (OJ_VARS_GLOBAL + 0 to + 15)
 // ---------------------------------------------------------------------
-// no entries yet
+// Rematch pause of Blue, Silver and Steven after a win, 4 bits per boss
+// (src/boss_rematch_oj.c, ids in constants/boss_rematch_oj.h).
+#define VAR_BOSS_REMATCH            (OJ_VARS_GLOBAL + 0)
 
 #endif // GUARD_CONSTANTS_VARS_ORIGIN_JADE_H

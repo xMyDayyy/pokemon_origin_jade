@@ -729,3 +729,5 @@ gSpecials::
 	def_special GetPlayerCharacter
 	def_special GetPlayerCharacterGfxId
 	def_special IsRadioPokeFlutePlaying
+	def_special IsBossRematchReady
+	def_special StartBossRematchCooldown

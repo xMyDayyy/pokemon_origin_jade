@@ -6,6 +6,7 @@
 #include "field_specials.h"
 #include "field_weather.h"
 #include "legendaries_oj.h"
+#include "boss_rematch_oj.h"
 #include "lottery_corner.h"
 #include "main.h"
 #include "overworld.h"
@@ -60,6 +61,7 @@ static void UpdatePerDay(struct Time *localTime)
         UpdateDaysPassedSinceFormChange(daysSince);
         DailyResetApricornTrees();
         UpdateLegendaryFleeCooldowns(daysSince);
+        UpdateBossRematchCooldowns(daysSince);
         *days = localTime->days;
     }
     else

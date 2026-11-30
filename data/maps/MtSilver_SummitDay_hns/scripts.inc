@@ -51,12 +51,16 @@ MtSilver_SummitDay_EventScript_SetDay::
 
 @ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
 @ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
-@ After the first win he asks for a rematch. Every win ends on the summit, no Hall of
+@ After every win he rests until his call (BOSS_REMATCH_SILVER, src/boss_rematch_oj.c),
+@ then he asks for a rematch. Every win ends on the summit, no Hall of
 @ Fame (it only follows the league titles). The win still sets FLAG_DEFEATED_RED, which
 @ nothing waits for any more. The other two slots count as a win too, test builds used them.
 MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	specialvar VAR_RESULT, IsBossRematchReady
+	goto_if_eq VAR_RESULT, FALSE, MtSilver_SummitDay_EventScript_SilverResting
 	goto_if_defeated TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
 	goto_if_defeated TRAINER_RIVAL_CYNDAQUIL_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
 	goto_if_defeated TRAINER_RIVAL_TOTODILE_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
@@ -75,8 +79,15 @@ MtSilver_SummitDay_EventScript_SilverAgain::
 	closemessage
 	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
 MtSilver_SummitDay_EventScript_SilverOnDefeat::
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	special StartBossRematchCooldown
 	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_RED
+	release
+	end
+
+MtSilver_SummitDay_EventScript_SilverResting::
+	msgbox MtSilver_SummitDay_Text_SilverResting, MSGBOX_DEFAULT
 	release
 	end
 
@@ -112,6 +123,17 @@ MtSilver_SummitDay_Text_SilverAgain:
 	.string "…You came back, {PLAYER}.\p"
 	.string "I've kept on training.\n"
 	.string "Will you battle me again?$"
+#endif
+
+MtSilver_SummitDay_Text_SilverResting:
+#if GERMAN
+	.string "…Ich bin noch nicht so weit.\p"
+	.string "Lass mich trainieren. Ich melde\n"
+	.string "mich, wenn ich bereit bin.$"
+#else
+	.string "…I'm not ready yet.\p"
+	.string "Let me train. I'll call you when\n"
+	.string "I'm ready.$"
 #endif
 
 MtSilver_SummitDay_Text_SilverDeclined:

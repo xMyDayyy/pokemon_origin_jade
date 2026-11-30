@@ -1,8 +1,13 @@
 MeteorFalls_StevensCave_MapScripts::
 	.byte 0
 
+@ Origin Jade: after every win Steven rests until his call (BOSS_REMATCH_STEVEN,
+@ src/boss_rematch_oj.c).
 MeteorFalls_StevensCave_EventScript_Steven::
 	lock
+	setvar VAR_0x8004, BOSS_REMATCH_STEVEN
+	specialvar VAR_RESULT, IsBossRematchReady
+	goto_if_eq VAR_RESULT, FALSE, MeteorFalls_StevensCave_EventScript_StevenResting
 	goto_if_set FLAG_DEFEATED_METEOR_FALLS_STEVEN, MeteorFalls_StevensCave_EventScript_Defeated
 	waitse
 	playse SE_PIN
@@ -14,6 +19,8 @@ MeteorFalls_StevensCave_EventScript_Steven::
 	waitmovement 0
 	msgbox MeteorFalls_StevensCave_Text_ShouldKnowHowGoodIAmExpectWorst, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STEVEN, MeteorFalls_StevensCave_Text_StevenDefeat
+	setvar VAR_0x8004, BOSS_REMATCH_STEVEN
+	special StartBossRematchCooldown
 	msgbox MeteorFalls_StevensCave_Text_MyPredictionCameTrue, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_METEOR_FALLS_STEVEN
 	release
@@ -28,7 +35,16 @@ MeteorFalls_StevensCave_EventScript_Defeated::
 	goto_if_eq VAR_RESULT, NO, MeteorFalls_StevensCave_EventScript_StevenDeclined
 	closemessage
 	trainerbattle_no_intro TRAINER_STEVEN, MeteorFalls_StevensCave_Text_StevenDefeat
+	setvar VAR_0x8004, BOSS_REMATCH_STEVEN
+	special StartBossRematchCooldown
 	msgbox MeteorFalls_StevensCave_Text_StevenAgainPostBattle, MSGBOX_DEFAULT
+	release
+	end
+
+MeteorFalls_StevensCave_EventScript_StevenResting::
+	applymovement LOCALID_METEOR_FALLS_STEVEN, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox MeteorFalls_StevensCave_Text_StevenResting, MSGBOX_DEFAULT
 	release
 	end
 
@@ -128,9 +144,23 @@ MeteorFalls_StevensCave_Text_StevenAgainPostBattle:
 #if GERMAN
 	.string "Troy: Großartig! Du wirst immer\n"
 	.string "noch stärker.\p"
-	.string "Komm wieder, wann immer du willst.$"
+	.string "Mein Team und ich trainieren weiter.\n"
+	.string "Ich rufe dich an!$"
 #else
 	.string "STEVEN: Amazing! You just keep\n"
 	.string "getting stronger.\p"
-	.string "Come back whenever you like.$"
+	.string "My team and I will keep training.\n"
+	.string "I'll give you a call!$"
+#endif
+
+MeteorFalls_StevensCave_Text_StevenResting:
+#if GERMAN
+	.string "Troy: Mein Team erholt sich noch\n"
+	.string "von unserem Kampf.\p"
+	.string "Ich rufe dich an, wenn wir\n"
+	.string "bereit sind.$"
+#else
+	.string "STEVEN: My team is still recovering\n"
+	.string "from our battle.\p"
+	.string "I'll call you once we're ready.$"
 #endif

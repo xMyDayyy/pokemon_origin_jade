@@ -23,6 +23,7 @@ ViridianCity_Gym_EventScript_SetBlueLeader::
 
 @ Blue: final battle after the Hoenn title (TRAINER_BLUE_FINAL_HNS, fixed level 100),
 @ TM Trick Room after the first win. His old gym battle and rematches are gone.
+@ After every win he rests until his call (BOSS_REMATCH_BLUE, src/boss_rematch_oj.c).
 ViridianCity_Gym_EventScript_BlueLeader::
 	lock
 	faceplayer
@@ -30,6 +31,9 @@ ViridianCity_Gym_EventScript_BlueLeader::
 	goto_if_unset FLAG_IS_HOENN_CHAMPION, ViridianCity_Gym_EventScript_BlueClosed
 	goto_if_unset FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE, ViridianCity_Gym_EventScript_BlueTryGiveTM
 ViridianCity_Gym_EventScript_BlueFinal::
+	setvar VAR_0x8004, BOSS_REMATCH_BLUE
+	specialvar VAR_RESULT, IsBossRematchReady
+	goto_if_eq VAR_RESULT, FALSE, ViridianCity_Gym_EventScript_BlueResting
 	goto_if_defeated TRAINER_BLUE_FINAL_HNS, ViridianCity_Gym_EventScript_BlueFinalAgain
 	msgbox ViridianCity_Gym_Text_BlueFinal, MSGBOX_YESNO
 	goto ViridianCity_Gym_EventScript_BlueFinalBattle
@@ -40,6 +44,8 @@ ViridianCity_Gym_EventScript_BlueFinalBattle::
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
 	trainerbattle_no_intro TRAINER_BLUE_FINAL_HNS, ViridianCity_Gym_Text_BlueFinalDefeat
+	setvar VAR_0x8004, BOSS_REMATCH_BLUE
+	special StartBossRematchCooldown
 	msgbox ViridianCity_Gym_Text_BlueFinalPostBattle, MSGBOX_DEFAULT
 	goto_if_unset FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE, ViridianCity_Gym_EventScript_BlueGiveTM
 	release
@@ -60,6 +66,11 @@ ViridianCity_Gym_EventScript_BlueGiveTM::
 
 ViridianCity_Gym_EventScript_BlueNoRoomForTM::
 	msgbox ViridianCity_Gym_Text_YouDoNotHaveSpace, MSGBOX_DEFAULT
+	release
+	end
+
+ViridianCity_Gym_EventScript_BlueResting::
+	msgbox ViridianCity_Gym_Text_BlueResting, MSGBOX_DEFAULT
 	release
 	end
 
@@ -637,13 +648,25 @@ ViridianCity_Gym_Text_BlueFinalPostBattle:
 #if GERMAN
 	.string "{RIVAL}: Ha… Du bist und bleibst\n"
 	.string "die Nummer eins.\p"
-	.string "Komm vorbei, wann immer du willst.\n"
-	.string "Ich bin jederzeit bereit!$"
+	.string "Ich muss mein Team neu aufstellen.\n"
+	.string "Ich rufe dich an, wenn ich bereit bin!$"
 #else
 	.string "{RIVAL}: Heh… You're still the\n"
 	.string "number one.\p"
-	.string "Come by whenever you like.\n"
-	.string "I'll be ready any time!$"
+	.string "I need to get my team back in shape.\n"
+	.string "I'll call you when I'm ready!$"
+#endif
+
+ViridianCity_Gym_Text_BlueResting:
+#if GERMAN
+	.string "{RIVAL}: Mein Team braucht noch\n"
+	.string "ein bisschen Training.\p"
+	.string "Ich rufe dich an, wenn wir bereit\n"
+	.string "sind!$"
+#else
+	.string "{RIVAL}: My team still needs a bit\n"
+	.string "more training.\p"
+	.string "I'll call you when we're ready!$"
 #endif
 
 

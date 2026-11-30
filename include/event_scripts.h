@@ -593,6 +593,7 @@ extern const u8 RustboroCity_Gym_EventScript_RegisterRoxanne[];
 extern const u8 Common_EventScript_HnsNormanCall[];
 extern const u8 Common_EventScript_HnsMomCall[];
 extern const u8 Common_EventScript_HnsElmGsBallCall[];
+extern const u8 Common_EventScript_BossRematchCall[];
 extern const u8 MossdeepCity_SpaceCenter_2F_EventScript_RivalRayquazaCall[];
 extern const u8 SSTidalCorridor_EventScript_ReachedStepCount[];
 extern const u8 EventScript_FallDownHoleMtPyre[];
