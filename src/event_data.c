@@ -1,6 +1,8 @@
 #include "global.h"
 #include "event_data.h"
 #include "pokedex.h"
+#include "sound.h"
+#include "constants/songs.h"
 
 #define SPECIAL_FLAGS_SIZE  (NUM_SPECIAL_FLAGS / 8)  // 8 flags per byte
 #define TEMP_FLAGS_SIZE     (NUM_TEMP_FLAGS / 8)
@@ -80,6 +82,19 @@ void ClearTempFieldEventData(void)
     FlagClear(FLAG_SYS_CTRL_OBJ_DELETE);
     FlagClear(FLAG_NURSE_UNION_ROOM_REMINDER);
     gRadioMapMusic = 0;
+}
+
+// Origin Jade: TRUE while the radio song still plays on this map (until the next map
+// change, or until Surf or the bike music takes over).
+bool32 IsRadioMusicPlaying(u16 song)
+{
+    return song != 0 && gRadioMapMusic == song && GetCurrentMapMusic() == song;
+}
+
+// Special: the Poke Flute channel wakes the sleeping Snorlax (Route 12 and 16).
+bool8 IsRadioPokeFlutePlaying(void)
+{
+    return IsRadioMusicPlaying(MUS_HG_RADIO_POKE_FLUTE);
 }
 
 void ClearDailyFlags(void)

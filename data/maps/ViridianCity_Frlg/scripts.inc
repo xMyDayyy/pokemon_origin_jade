@@ -165,12 +165,20 @@ ViridianCity_Text_ExplainRadio:
 	.string "hast du unterwegs Radio.\p"
 	.string "Bei Professor Eichs Pokémon-Talk\n"
 	.string "gibt es jede Menge Tipps.\p"
+	.string "Manche Sender wirken sogar auf\n"
+	.string "Pokémon, die Sender in Johto starten\l"
+	.string "erst nach dem Quiz im Radioturm und\l"
+	.string "in Hoenn gibt es keinen Empfang.\p"
 	.string "Hör da ruhig mal rein!$"
 #else
 	.string "Put that in your POKéGEAR and\n"
 	.string "you'll have radio on the road.\p"
 	.string "PROF. OAK's POKéMON TALK is full\n"
 	.string "of useful tips.\p"
+	.string "Some stations even affect POKéMON,\n"
+	.string "JOHTO's stations start after the\l"
+	.string "RADIO TOWER quiz, and there's no\l"
+	.string "reception in HOENN.\p"
 	.string "Give it a listen!$"
 #endif
 

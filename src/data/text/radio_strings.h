@@ -89,6 +89,26 @@ static const u8 sRadioText_OPT_SeenAround[] = _("wurde gesichtet bei");
 #else
 static const u8 sRadioText_OPT_SeenAround[] = _("may be seen around");
 #endif
+// Origin Jade: when the named Pokemon appears (Pokedex hint for missing ones).
+#if GERMAN
+static const u8 sRadioText_OPT_TimeSep[] = _(", ");
+static const u8 sRadioText_OPT_TimeComma[] = _(", ");
+static const u8 sRadioText_OPT_TimeAnd[] = _(" und ");
+static const u8 sRadioText_OPT_TimeAny[] = _("zu jeder Tageszeit");
+static const u8 sRadioText_OPT_TimeMorning[] = _("morgens");
+static const u8 sRadioText_OPT_TimeDay[] = _("tagsüber");
+static const u8 sRadioText_OPT_TimeEvening[] = _("abends");
+static const u8 sRadioText_OPT_TimeNight[] = _("nachts");
+#else
+static const u8 sRadioText_OPT_TimeSep[] = _(" ");
+static const u8 sRadioText_OPT_TimeComma[] = _(", ");
+static const u8 sRadioText_OPT_TimeAnd[] = _(" and ");
+static const u8 sRadioText_OPT_TimeAny[] = _("at any time of day");
+static const u8 sRadioText_OPT_TimeMorning[] = _("in the morning");
+static const u8 sRadioText_OPT_TimeDay[] = _("during the day");
+static const u8 sRadioText_OPT_TimeEvening[] = _("in the evening");
+static const u8 sRadioText_OPT_TimeNight[] = _("at night");
+#endif
 #if GERMAN
 static const u8 sRadioText_OPT_MaryPrefix[] = _("Margit: ");
 #else

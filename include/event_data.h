@@ -50,6 +50,8 @@ extern u16 gSpecialVar_MonBoxId;
 extern u16 gSpecialVar_MonBoxPos;
 extern u16 gSpecialVar_Unused_0x8014;
 extern u16 gRadioMapMusic;
+bool32 IsRadioMusicPlaying(u16 song);
+bool8 IsRadioPokeFlutePlaying(void);
 
 extern const u16 gBadgeFlags[NUM_BADGES_CAPPED];
 

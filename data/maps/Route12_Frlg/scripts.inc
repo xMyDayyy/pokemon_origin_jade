@@ -14,9 +14,21 @@ Route12_EventScript_Snorlax::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_POKE_FLUTE, Route12_EventScript_SnorlaxNoPokeFlute
+	@ Origin Jade: the Poke Flute item only exists in older saves, the radio channel replaces it.
+	checkitem ITEM_POKE_FLUTE
+	goto_if_eq VAR_RESULT, TRUE, Route12_EventScript_SnorlaxPokeFluteItem
+	specialvar VAR_RESULT, IsRadioPokeFlutePlaying
+	goto_if_eq VAR_RESULT, FALSE, Route12_EventScript_SnorlaxNeedsMusic
+	msgbox Text_WantToUseRadioPokeFlute, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route12_EventScript_DontUsePokeFlute
+	call EventScript_AwakenSnorlaxWithRadio
+	goto Route12_EventScript_SnorlaxBattle
+
+Route12_EventScript_SnorlaxPokeFluteItem::
 	msgbox Text_WantToUsePokeFlute, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route12_EventScript_DontUsePokeFlute
 	call EventScript_AwakenSnorlax
+Route12_EventScript_SnorlaxBattle::
 	setwildbattle SPECIES_SNORLAX, 30
 	waitse
 	playmoncry SPECIES_SNORLAX, CRY_MODE_ENCOUNTER
@@ -45,6 +57,12 @@ Route12_EventScript_FoughtSnorlax::
 
 Route12_EventScript_SnorlaxNoPokeFlute::
 	msgbox Route12_Text_MonSprawledOutInSlumber
+	release
+	end
+
+Route12_EventScript_SnorlaxNeedsMusic::
+	msgbox Route12_Text_MonSprawledOutInSlumber
+	msgbox Text_SnorlaxNeedsPokeFluteMusic
 	release
 	end
 
@@ -90,6 +108,31 @@ Text_WantToUsePokeFlute::
 	.string "Die Pokéflöte spielen?$"
 #else
 	.string "Want to use the POKé FLUTE?$"
+#endif
+
+Text_WantToUseRadioPokeFlute::
+#if GERMAN
+	.string "Das PokéCom an das Pokémon halten?$"
+#else
+	.string "Hold the POKéGEAR up to it?$"
+#endif
+
+Text_HeldRadioToSnorlax::
+#if GERMAN
+	.string "{PLAYER} hält das PokéCom an das\n"
+	.string "schlafende Pokémon…$"
+#else
+	.string "{PLAYER} held the POKéGEAR up to\n"
+	.string "the sleeping POKéMON…$"
+#endif
+
+Text_SnorlaxNeedsPokeFluteMusic::
+#if GERMAN
+	.string "Ob es wohl aufwacht, wenn es die\n"
+	.string "Pokéflöte im Radio hört?$"
+#else
+	.string "Maybe it would wake up if it heard\n"
+	.string "the POKé FLUTE on the radio…$"
 #endif
 
 Text_PlayedPokeFlute::
