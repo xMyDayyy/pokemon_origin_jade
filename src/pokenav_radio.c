@@ -258,7 +258,7 @@ static const struct OPTAreaEntry sOPTAreasKanto[] =
     OPT_AREA(MAP_ROUTE2,                FLAG_WORLD_MAP_VIRIDIAN_CITY),
     OPT_AREA(MAP_ROUTE22,               FLAG_WORLD_MAP_VIRIDIAN_CITY),
     OPT_AREA(MAP_VIRIDIAN_FOREST,       FLAG_WORLD_MAP_VIRIDIAN_FOREST),
-    OPT_AREA(MAP_ROUTE3,                FLAG_WORLD_MAP_PEWTER_CITY),
+    OPT_AREA(MAP_ROUTE3,                FLAG_BADGE01_GET),  // Pewter blocks the way east until Brock
     OPT_AREA(MAP_MT_MOON_1F,            FLAG_WORLD_MAP_MT_MOON_1F),
     OPT_AREA(MAP_ROUTE4,                FLAG_WORLD_MAP_ROUTE4_POKEMON_CENTER_1F),
     OPT_AREA(MAP_ROUTE24,               FLAG_WORLD_MAP_CERULEAN_CITY),
@@ -1290,8 +1290,13 @@ void FreeRadioSubstruct1(void)
     // Origin Jade: radio music is kept in gRadioMapMusic (event_data.c).
     if (radio->currentStation == RADIO_STATION_NONE)
     {
-        gRadioMapMusic = 0;
-        PlayNewMapMusic(GetCurrLocationDefaultMusic());
+        // The dial starts at 0 on every open: closing without turning it keeps the song
+        // (any turn of the dial has already stopped or replaced it).
+        if (gRadioMapMusic == 0 || GetCurrentMapMusic() != gRadioMapMusic)
+        {
+            gRadioMapMusic = 0;
+            PlayNewMapMusic(GetCurrLocationDefaultMusic());
+        }
     }
     else
     {
