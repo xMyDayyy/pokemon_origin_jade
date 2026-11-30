@@ -27,17 +27,8 @@ PokemonLeague_BrunosRoom_EventScript_Bruno_Hns::
 	goto PokemonLeague_BrunosRoom_EventScript_BrunoOnDefeat
 
 PokemonLeague_BrunosRoom_EventScript_BrunoRematch::
-	goto_if_unset FLAG_IS_KANTO_CHAMPION, PokemonLeague_BrunosRoom_EventScript_BrunoRematchStandard
-	@ Origin Jade: team 2 after the Johto title, the post-OBC team once Red is beaten.
-	goto_if_set FLAG_DEFEATED_RED, PokemonLeague_BrunosRoom_EventScript_BrunoRematchPostOBC
-
-PokemonLeague_BrunosRoom_EventScript_BrunoRematchStandard::
-	msgbox PokemonLeague_BrunosRoom_Text_RematchBefore, MSGBOX_DEFAULT
-	setflag FLAG_TEMP_3
-	setflag FLAG_TEMP_5
-	trainerbattle_no_intro TRAINER_BRUNO_2_HNS, PokemonLeague_BrunosRoom_Text_Beaten
-	goto PokemonLeague_BrunosRoom_EventScript_BrunoOnDefeat
-
+	@ Origin Jade: after the Johto title always the strongest team (POSTOBC),
+	@ levels from the room band (GetLeagueRematchRoom).
 PokemonLeague_BrunosRoom_EventScript_BrunoRematchPostOBC::
 	msgbox PokemonLeague_BrunosRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3
