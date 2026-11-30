@@ -970,6 +970,9 @@ u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, 
     if (partyMaxLevel != 0 && IsLeagueRematchBattle(trainerId))
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
                                      LEAGUE_REMATCH_BAND_LOW, MAX_LEVEL);
+    if (IsKantoLeagueRematchBattle(trainerId))
+        return ApplyRematchLevelBand(level, KANTO_LEAGUE_REMATCH_ACE,
+                                     KANTO_LEAGUE_REMATCH_ABOVE, KANTO_LEAGUE_REMATCH_ABOVE);
 #endif
     return RemapTrainerLevel(trainer, level);
 #endif

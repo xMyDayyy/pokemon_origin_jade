@@ -2667,6 +2667,28 @@ bool32 IsLeagueRematchBattle(u16 trainerId)
 #endif
 }
 
+// Kanto's Elite Four and champion rematch teams (after the Kanto title).
+bool32 IsKantoLeagueRematchBattle(u16 trainerId)
+{
+#if defined(POKEMON_HNS)
+    switch (trainerId)
+    {
+    case TRAINER_ELITE_FOUR_LORELEI_2:
+    case TRAINER_ELITE_FOUR_BRUNO_2:
+    case TRAINER_ELITE_FOUR_AGATHA_2:
+    case TRAINER_ELITE_FOUR_LANCE_2:
+    case TRAINER_CHAMPION_REMATCH_SQUIRTLE:
+    case TRAINER_CHAMPION_REMATCH_BULBASAUR:
+    case TRAINER_CHAMPION_REMATCH_CHARMANDER:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+#else
+    return FALSE;
+#endif
+}
+
 #define STEP_COUNTER_MAX 255
 
 void IncrementRematchStepCounter(void)

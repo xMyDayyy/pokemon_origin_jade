@@ -1373,17 +1373,8 @@ void DrawBattleEntryBackground(void)
     }
     else
     {
-        if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
-        {
-            enum TrainerClassID trainerClass = GetTrainerClassFromId(TRAINER_BATTLE_PARAM.opponentA);
-            if (trainerClass == TRAINER_CLASS_LEADER || trainerClass == TRAINER_CLASS_CHAMPION)
-            {
-                LoadBattleEnvironmentEntryGfx(GetBattleEnvironmentOverride());
-                return;
-            }
-        }
-
-        LoadBattleEnvironmentEntryGfx(gBattleEnvironment);
+        // Same environment as the main background, so the intro slide uses matching tiles.
+        LoadBattleEnvironmentEntryGfx(GetBattleEnvironmentOverride());
     }
 }
 

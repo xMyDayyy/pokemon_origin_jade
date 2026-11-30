@@ -836,6 +836,7 @@ static const struct ModernBattleGfx sModernBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
     {
         .background = MODERN_BACKGROUND(BuildingModern),
         .entry = MODERN_ENTRY(BuildingModern),
+        .palette = gBattleEnvironmentPalette_BuildingModern,
     },
     [BATTLE_ENVIRONMENT_LEADER] =
     {
@@ -843,35 +844,29 @@ static const struct ModernBattleGfx sModernBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
         .entry = MODERN_ENTRY(BuildingModern),
         .palette = gBattleEnvironmentPalette_StadiumLeaderModern,
     },
-    [BATTLE_ENVIRONMENT_MAGMA] =
-    {
-        .background = MODERN_BACKGROUND(StadiumModern),
-        .entry = MODERN_ENTRY(BuildingModern),
-    },
-    [BATTLE_ENVIRONMENT_AQUA] =
-    {
-        .background = MODERN_BACKGROUND(StadiumModern),
-        .entry = MODERN_ENTRY(BuildingModern),
-    },
     [BATTLE_ENVIRONMENT_SIDNEY] =
     {
         .background = MODERN_BACKGROUND(StadiumModern),
         .entry = MODERN_ENTRY(BuildingModern),
+        .palette = gBattleEnvironmentPalette_StadiumWill,
     },
     [BATTLE_ENVIRONMENT_PHOEBE] =
     {
         .background = MODERN_BACKGROUND(StadiumModern),
         .entry = MODERN_ENTRY(BuildingModern),
+        .palette = gBattleEnvironmentPalette_StadiumKoga,
     },
     [BATTLE_ENVIRONMENT_GLACIA] =
     {
         .background = MODERN_BACKGROUND(StadiumModern),
         .entry = MODERN_ENTRY(BuildingModern),
+        .palette = gBattleEnvironmentPalette_StadiumBruno,
     },
     [BATTLE_ENVIRONMENT_DRAKE] =
     {
         .background = MODERN_BACKGROUND(StadiumModern),
         .entry = MODERN_ENTRY(BuildingModern),
+        .palette = gBattleEnvironmentPalette_StadiumKaren,
     },
     [BATTLE_ENVIRONMENT_CHAMPION] =
     {

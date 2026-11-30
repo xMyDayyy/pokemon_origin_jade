@@ -908,6 +908,36 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 	
 	@ ---------------------------------- @
 
+	@ Kanto (Origin Jade): the FRLG maps and scripts request MUS_RG_* songs, so the
+	@ MUS_HG_* Kanto entries above never fire there. Same GB tracks as their HG twins.
+	song_gbs MUS_RG_PALLET, gbs_pallettown_Header, 0, 0
+	song_gbs MUS_RG_OAK_LAB, gbs_profoak_Header, 0, 0
+	song_gbs MUS_RG_OAK, gbs_profoak_Header, 0, 0
+	song_gbs MUS_RG_ROUTE1, gbs_route1_Header, 0, 0
+	song_gbs MUS_RG_PEWTER, gbs_viridiancity_Header, 0, 0
+	song_gbs MUS_RG_ROUTE3, gbs_route3_Header, 0, 0
+	song_gbs MUS_RG_ROUTE11, gbs_route12_Header, 0, 0
+	song_gbs MUS_RG_ROUTE24, gbs_hg_route24_Header, 0, 0
+	song_gbs MUS_RG_FUCHSIA, gbs_hg_cerulean_Header, 0, 0
+	song_gbs MUS_RG_VERMILLION, gbs_vermilioncity_Header, 0, 0
+	song_gbs MUS_RG_LAVENDER, gbs_lavendertown_Header, 0, 0
+	song_gbs MUS_RG_CELADON, gbs_celadoncity_Header, 0, 0
+	song_gbs MUS_RG_CINNABAR, gbs_hg_cinnabar_Header, 0, 0
+	song_gbs MUS_RG_MT_MOON, gbs_mtmoon_Header, 0, 0
+	song_gbs MUS_RG_VIRIDIAN_FOREST, gbs_hg_viridian_forest_Header, 0, 0
+	song_gbs MUS_RG_VICTORY_ROAD, gbs_victoryroad_Header, 0, 0
+	song_gbs MUS_RG_ROCKET_HIDEOUT, gbs_rockethideout_Header, 0, 0
+	song_gbs MUS_RG_GAME_CORNER, gbs_gamecorner_Header, 0, 0
+	song_gbs MUS_RG_VS_GYM_LEADER, gbs_kantogymbattle_Header, 0, 0
+	song_gbs MUS_RG_VS_CHAMPION, gbs_championbattle_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_RIVAL, gbs_lookrival_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_ROCKET, gbs_lookrocket_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_BOY, gbs_lookyoungster_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_GIRL, gbs_looklass_Header, 0, 0
+	song_gbs MUS_RG_RIVAL_EXIT, gbs_aftertherivalfight_Header, 0, 0
+	@ No GB track yet: MUS_RG_SS_ANNE, MUS_RG_SILPH, MUS_RG_POKE_TOWER, MUS_RG_POKE_MANSION,
+	@ MUS_RG_ENCOUNTER_GYM_LEADER, MUS_RG_SLOW_PALLET.
+
 	@ Battle Frontier
 	song_gbs MUS_LILYCOVE_MUSEUM, gbs_mus_lilycove_museum_Header, 0, 0	@ Location - Battle Frontier Ranking Hall TODO: GBS CONVERSION
 	@song_gbs MUS_VS_FRONTIER_BRAIN, gbs_TODO:_Header, 0, 0	@ BGM during Frontier Brain battles TODO: GBS CONVERSION

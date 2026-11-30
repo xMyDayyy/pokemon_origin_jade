@@ -66,6 +66,11 @@
 #define LEADER_REMATCH_BAND_LOW      1     // Kanto leader ace at least P + 1
 #define LEADER_REMATCH_BAND_HIGH     4     // Kanto leader ace at most P + 4
 #define LEAGUE_REMATCH_BAND_LOW      1     // league rematch / Red ace at least P + 1, no upper limit
+// Kanto's Elite Four and Blue after the Kanto title (IsKantoLeagueRematchBattle): the whole
+// league moves so that Blue's ace (KANTO_LEAGUE_REMATCH_ACE in trainers_frlg.party) stands at
+// P + KANTO_LEAGUE_REMATCH_ABOVE, every other Pokemon keeps its distance to that ace.
+#define KANTO_LEAGUE_REMATCH_ACE     85
+#define KANTO_LEAGUE_REMATCH_ABOVE   6
 #define REMATCH_BAND_PLAYER_LEVELS            \
 {                                             \
     /* Kanto 0-8 badges, title */             \
