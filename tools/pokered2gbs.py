@@ -9,6 +9,8 @@ Usage:
       --out sound/songs/gbs/music/gbs_rb_pallettown.s
   python3 -I tools/pokered2gbs.py --src ... --all --outdir DIR      (every song)
   python3 -I tools/pokered2gbs.py --src ... --list                  (song list)
+  python3 -I tools/pokered2gbs.py --src ... --fanfares --outdir DIR (the sound
+      effects that Gen 1 plays as fanfares, see FANFARES)
 
 Optional alternate entry points (Gen 1 starts some songs at another label):
   --alt Cities1Slow=1:Music_Cities1_Ch1_AlternateTempo
@@ -26,6 +28,11 @@ Command mapping (Gen 1 -> this repo):
   pitch_slide l, o, p    -> raw bytes (repo macro uses Crystal pitch numbering)
   stereo_panning l, r    -> per channel stereo_panning (Gen 1 mask is global)
   execute_music          -> dropped (only matters on SFX channels)
+  tempo on an SFX channel -> dropped; Gen 1 always runs SFX channels at
+                            tempo 256 (Audio1_SetSfxTempo), so every fanfare
+                            starts with tempo 256 and volume 7, 7
+  SFX channels 5-8       -> GB channels 1-4 (gbs_switch 0-3): a fanfare plays on
+                            its own player while the BGM is stopped
   note_type on ch3 with wave 5 -> wave pattern 10 (bank 1 data, Lavender) or
                             15/16 (bank 3/2 data, must exist in src/data/gbs.h)
 """
@@ -53,6 +60,20 @@ EXTRA_WAVES = {
     15: "0x21, 0xE2, 0x33, 0x28, 0xE1, 0x22, 0xFF, 0x22, 0xF7, 0x24, 0x22, 0xF7, 0x34, 0x24, 0xF7, 0x44",  # bank 3, Pokemon Tower
     16: "0xEC, 0x02, 0x20, 0x91, 0x07, 0xC0, 0x20, 0x81, 0x07, 0xD0, 0x20, 0x91, 0x07, 0xC0, 0x2C, 0xA1",  # bank 2, unused by music
 }
+
+
+# Gen 1 sound effects that the game plays as fanfares: pokered SFX name -> file
+# name (gbs_rb_sfx_<name>.s). Item, key item, level up and dex rating exist
+# once per audio bank with the same notes; the overworld bank 1 copy is used.
+FANFARES = [
+    ('Level_Up', 'levelup'),             # bank 2 (battle), the only copy
+    ('Get_Item1_1', 'getitem1'),         # item, TM
+    ('Get_Item2_1', 'getitem2'),         # evolution done (engine/pokemon/evos_moves.asm)
+    ('Get_Key_Item_1', 'getkeyitem'),
+    ('Pokedex_Rating_1', 'pokedexrating'),
+    ('Caught_Mon', 'caughtmon'),
+    ('Pokeflute', 'pokeflute'),          # channel 3 only, the overworld flute
+]
 
 
 def num(tok):
@@ -86,24 +107,53 @@ def read_headers(src):
     return songs
 
 
+def read_sfx_headers(src):
+    sfx = {}
+    for bank in (1, 2, 3):
+        path = os.path.join(src, 'audio', 'headers', 'sfxheaders%d.asm' % bank)
+        if not os.path.exists(path):
+            continue
+        cur = None
+        for line in open(path):
+            line = line.split(';')[0].rstrip()
+            m = re.match(r'^SFX_(\w+)::', line)
+            if m:
+                cur = m.group(1)
+                sfx[cur] = {'bank': bank, 'channels': [], 'sfx': True}
+                continue
+            m = re.match(r'\s*channel\s+(\d+),\s*(\w+)', line)
+            if m and cur:
+                sfx[cur]['channels'].append((int(m.group(1)), m.group(2)))
+    return sfx
+
+
 def music_files(src):
     d = os.path.join(src, 'audio', 'music')
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith('.asm')]
+
+
+def sfx_files(src):
+    d = os.path.join(src, 'audio', 'sfx')
     return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith('.asm')]
 
 
 def label_index(src):
     """global label -> file path"""
     idx = {}
-    for f in music_files(src):
+    for f in music_files(src) + sfx_files(src):
         for line in open(f):
-            m = re.match(r'^(Music_\w+)::?', line)
+            m = re.match(r'^((?:Music|SFX)_\w+)::?', line)
             if m:
                 idx[m.group(1)] = f
     return idx
 
 
 def conv_label(name):
-    return 'gbs_rb_' + name[len('Music_'):] if name.startswith('Music_') else name
+    if name.startswith('Music_'):
+        return 'gbs_rb_' + name[len('Music_'):]
+    if name.startswith('SFX_'):
+        return 'gbs_rb_sfx_' + name[len('SFX_'):]
+    return name
 
 
 class Converter:
@@ -112,7 +162,11 @@ class Converter:
         self.info = info
         self.bank = info['bank']
         self.warn = warn
-        self.chan_of_label = {lab: ch for ch, lab in info['channels']}
+        # SFX channels 5-8 become GB channels 1-4 (see the module doc)
+        self.sfx = info.get('sfx', False)
+        self.shift = 4 if self.sfx and min(ch for ch, _ in info['channels']) >= 5 else 0
+        self.first_label = info['channels'][0][1]
+        self.chan_of_label = {lab: ch - self.shift for ch, lab in info['channels']}
         self.perfect = {}
         self.kit = None
         self.waves_used = set()
@@ -139,7 +193,7 @@ class Converter:
             if not line.strip():
                 out.append(raw.strip() and ('\t@' + comment) or '')
                 continue
-            m = re.match(r'^(Music_\w+)::?$', line.strip())
+            m = re.match(r'^((?:Music|SFX)_\w+)::?$', line.strip())
             if m:
                 glob = m.group(1)
                 if glob in self.chan_of_label:
@@ -149,11 +203,14 @@ class Converter:
                 else:
                     mm = re.search(r'_Ch(\d)', glob)
                     if mm:
-                        chan = int(mm.group(1))
+                        chan = int(mm.group(1)) - self.shift
                 if glob in self.chan_of_label or glob in entry_prologue:
                     c = chan
                     out.append('%s_gbs:' % conv_label(glob))
                     out.append('\tgbs_switch %d' % (c - 1))
+                    if self.sfx and glob == self.first_label:
+                        out.append('\ttempo 256\t@ Gen 1 SFX tempo')
+                        out.append('\tvolume 7, 7')
                     if c == 4 and self.kit is not None:
                         out.append('\ttoggle_noise %d\t@ Crystal drum kit %d = Gen 1 instruments %s' % (self.kit, self.kit, KITS[self.kit]))
                 self.perfect[chan] = False
@@ -177,6 +234,10 @@ class Converter:
         args = [a.strip() for a in parts[1].split(',')] if len(parts) > 1 else []
         if cmd == 'note':
             return '\tnote %s, %s' % (NOTE_MAP[args[0]], args[1])
+        if cmd == 'tempo' and self.sfx:
+            return '\t@ tempo %s (Gen 1 SFX channels always run at tempo 256)' % ', '.join(args)
+        if cmd == 'volume' and self.sfx:
+            return '\t@ volume %s (set at the start)' % ', '.join(args)
         if cmd in ('rest', 'octave', 'drum_speed', 'duty_cycle', 'tempo'):
             return '\t%s %s' % (cmd, ', '.join(num(a) for a in args))
         if cmd == 'note_type':
@@ -226,8 +287,9 @@ def header_lines(name, labels):
     return out
 
 
-def convert_song(src, songs, idx, song, alts, warn):
+def convert_song(src, songs, idx, song, alts, warn, name=None):
     info = songs[song]
+    name = name or song
     conv = Converter(song, info, warn)
     files = []
     for _, lab in info['channels']:
@@ -247,14 +309,15 @@ def convert_song(src, songs, idx, song, alts, warn):
             if idx.get(lab) not in files:
                 files.append(idx[lab])
         alt_headers.append((altname, labels))
+    kind = 'sound effect' if info.get('sfx') else 'music'
     out = ['\t.include "asm/macros.inc"', '',
-           '@ Pokemon Red/Blue music "%s" (audio bank %d), converted from pret %s' % (
-               song, info['bank'], ', '.join('audio/music/' + os.path.basename(f) for f in files)),
+           '@ Pokemon Red/Blue %s "%s" (audio bank %d), converted from pret %s' % (
+               kind, song, info['bank'], ', '.join(os.path.relpath(f, src) for f in files)),
            '@ by pokered2gbs.py. Do not edit by hand, convert again instead.', '',
            '\t.section .rodata', '\t.align 1', '']
     for f in files:
         conv.convert_file(f, out, entry_prologue)
-    out += header_lines(song, [lab for _, lab in info['channels']])
+    out += header_lines(name, [lab for _, lab in info['channels']])
     for altname, labels in alt_headers:
         out += header_lines(altname, labels)
     # verify every referenced label is defined
@@ -274,11 +337,22 @@ def main():
     ap.add_argument('--outdir')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--alt', action='append', default=[])
+    ap.add_argument('--fanfares', action='store_true')
     a = ap.parse_args()
     songs = read_headers(a.src)
     idx = label_index(a.src)
     warnings = []
     warn = warnings.append
+    if a.fanfares:
+        sfx = read_sfx_headers(a.src)
+        for s, name in FANFARES:
+            text, _, _ = convert_song(a.src, sfx, idx, s, [], warn, name='sfx_' + name)
+            path = os.path.join(a.outdir, 'gbs_rb_sfx_%s.s' % name)
+            open(path, 'w').write(text)
+            print('%s -> %s' % (s, path))
+        for w in warnings:
+            print('WARNING', w, file=sys.stderr)
+        return
     if a.list:
         for s, i in songs.items():
             print('%-22s bank %d  %d ch' % (s, i['bank'], len(i['channels'])))

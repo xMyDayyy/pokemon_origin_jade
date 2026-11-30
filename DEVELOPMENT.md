@@ -39,7 +39,7 @@ Run with `python3 -I tools/<name>`:
 
 ## GB Player music
 
-With the GB Player on (`FLAG_SYS_GBS_ENABLED`), `GetSong` (`src/m4a.c`) plays the Game Boy version of a song from `sound/songs/gbs/`. Kanto takes `gGBSSongTableKanto` first and then the Red/Blue entries at the top of `gGBSSongTable` (both in `sound/song_table.inc`); Johto and Hoenn play the Gold/Silver/Crystal tracks. The Red/Blue songs (`gbs_rb_*`) are converted from pret/pokered with `python3 -I tools/pokered2gbs.py`.
+With the GB Player on (`FLAG_SYS_GBS_ENABLED`), `GetSong` (`src/m4a.c`) plays the Game Boy version of a song from `sound/songs/gbs/`. Kanto takes `gGBSSongTableKanto` first and then the Red/Blue entries at the top of `gGBSSongTable` (both in `sound/song_table.inc`); Johto and Hoenn play the Gold/Silver/Crystal tracks. The Red/Blue songs and fanfares (`gbs_rb_*`) are converted from pret/pokered with `python3 -I tools/pokered2gbs.py` (`--all` for the songs, `--fanfares` for the fanfares); `sFanfaresGen1Kanto` in `src/sound.c` holds how long the game waits for each Red/Blue fanfare.
 
 ## Rules
 

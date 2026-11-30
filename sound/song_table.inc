@@ -1253,4 +1253,16 @@ gGBSSongTableKanto::
 	song_gbs MUS_ENCOUNTER_SUSPICIOUS, gbs_rb_meeteviltrainer_Header, 0, 0
 	song_gbs MUS_ENCOUNTER_AQUA, gbs_rb_meeteviltrainer_Header, 0, 0
 	song_gbs MUS_ENCOUNTER_MAGMA, gbs_rb_meeteviltrainer_Header, 0, 0
+	@ Red/Blue fanfares (tools/pokered2gbs.py --fanfares). sFanfaresGen1Kanto in src/sound.c
+	@ waits as long as these play. Gen 1 plays a get item jingle for TMs and badges have no
+	@ fixed jingle there, so MUS_HG_OBTAIN_BADGE stays the Crystal one.
+	song_gbs MUS_HG_LEVEL_UP, gbs_rb_sfx_levelup_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_ITEM, gbs_rb_sfx_getitem1_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_TMHM, gbs_rb_sfx_getitem1_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_KEY_ITEM, gbs_rb_sfx_getkeyitem_Header, 2, 2
+	song_gbs MUS_HG_HEAL, gbs_rb_pkmnhealed_Header, 2, 2
+	song_gbs MUS_RG_POKE_FLUTE, gbs_rb_sfx_pokeflute_Header, 2, 2
+	song_gbs MUS_RG_DEX_RATING, gbs_rb_sfx_pokedexrating_Header, 2, 2
+	song_gbs MUS_HG_EVOLVED, gbs_rb_sfx_caughtmon_Header, 2, 2	@ the catch jingle (battle_anim_throw.c)
+	song_gbs MUS_EVOLVED, gbs_rb_sfx_getitem2_Header, 2, 2	@ evolution done (Gen 1 plays get item 2)
 	.4byte 0xFFFFFFFF
