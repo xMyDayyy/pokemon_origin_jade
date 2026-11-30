@@ -2657,6 +2657,9 @@ bool32 IsLeaderRematchBattle(u16 trainerId)
 #if defined(POKEMON_HNS)
     if (trainerId == TRAINER_NONE || trainerId >= TRAINERS_COUNT)
         return FALSE;
+    // Blue's final battle after the Hoenn title keeps its fixed level 100.
+    if (trainerId == TRAINER_BLUE_FINAL_HNS)
+        return FALSE;
     if (GetTrainerClassFromId(trainerId) == TRAINER_CLASS_LEADER_KANTO_HNS)
         return TRUE;
     switch (trainerId)

@@ -9896,64 +9896,82 @@ IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
 - Wild Charge
 - Morning Sun
 
-=== TRAINER_BLUE_2_HNS ===
+=== TRAINER_BLUE_FINAL_HNS ===
 Name: {B_RIVAL_NAME}
 Class: Leader Kanto Hns
 Pic: Leader Blue Hns
 Gender: Male
 Music: Hg Boy 1
 Double Battle: No
-AI: Basic Trainer
+AI: Smart Trainer / Prediction / HP Aware
 Mugshot: Blue
-Items: Full Restore / Full Restore
+Items: Full Restore / Full Restore / Full Restore / Full Restore
 
-Articuno @ Sitrus Berry
-Level: 69
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Ice Beam
-- Fly
-- Rest
-- Toxic
+Pikachu-Starter @ Light Ball
+Ability: Lightning Rod
+Level: 100
+Naive Nature
+EVs: 252 Atk / 4 SpA / 252 Spe
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Volt Tackle
+- Surf
+- Grass Knot
+- Iron Tail
 
-Alakazam @ Twisted Spoon
-Level: 68
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Shock Wave
-- Recover
+Espeon @ Life Orb
+Ability: Magic Bounce
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Calm Mind
 - Psychic
 - Shadow Ball
+- Dazzling Gleam
 
-Rhydon @ Quick Claw
-Level: 67
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Rock Slide
-- Earthquake
-- Iron Tail
-- Crunch
-
-Exeggutor @ Leftovers
-Level: 68
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Leech Seed
-- Sleep Powder
-- Psychic
-- Giga Drain
-
-Gyarados @ Focus Band
-Level: 68
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Hydro Pump
-- Double Team
+Snorlax @ Leftovers
+Ability: Thick Fat
+Level: 100
+Adamant Nature
+EVs: 252 HP / 252 Atk / 4 SpD
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Curse
 - Body Slam
-- Rock Smash
+- Earthquake
+- Heavy Slam
 
-Arcanine @ Silk Scarf
-Level: 69
-IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
-- Flamethrower
-- Agility
-- Crunch
-- Extreme Speed
+Venusaur @ Black Sludge
+Ability: Overgrow
+Level: 100
+Modest Nature
+EVs: 252 HP / 252 SpA / 4 SpD
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Sleep Powder
+- Giga Drain
+- Sludge Bomb
+- Synthesis
+
+Charizard @ Choice Specs
+Ability: Blaze
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Fire Blast
+- Air Slash
+- Focus Blast
+- Dragon Pulse
+
+Blastoise @ Assault Vest
+Ability: Torrent
+Level: 100
+Modest Nature
+EVs: 252 HP / 252 SpA / 4 SpD
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Scald
+- Ice Beam
+- Aura Sphere
+- Dark Pulse
 
 === TRAINER_WILL_1_HNS ===
 Name: DE_EN(Willi, WILL)

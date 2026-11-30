@@ -44,8 +44,9 @@ ViridianCity_Gym_EventScript_BlueNoRoomForTM::
 	end
 
 @ Rematch: level band like the other Kanto leaders (IsLeaderRematchBattle).
-@ After the Johto title the POSTOBC team.
+@ After the Johto title the POSTOBC team, after the Hoenn title the final battle.
 ViridianCity_Gym_EventScript_BlueRematch::
+	goto_if_set FLAG_IS_HOENN_CHAMPION, ViridianCity_Gym_EventScript_BlueFinal
 	msgbox ViridianCity_Gym_Text_BlueRematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
@@ -56,6 +57,23 @@ ViridianCity_Gym_EventScript_BlueRematch::
 
 ViridianCity_Gym_EventScript_BlueRematchPostJohto::
 	trainerbattle_no_intro TRAINER_BLUE_POSTOBC_HNS, ViridianCity_Gym_Text_BlueRematchDefeat
+	release
+	end
+
+@ Final battle after the Hoenn title: fixed level 100 team, as often as the
+@ player likes (TRAINER_BLUE_FINAL_HNS, unused HnS slot).
+ViridianCity_Gym_EventScript_BlueFinal::
+	goto_if_defeated TRAINER_BLUE_FINAL_HNS, ViridianCity_Gym_EventScript_BlueFinalAgain
+	msgbox ViridianCity_Gym_Text_BlueFinal, MSGBOX_YESNO
+	goto ViridianCity_Gym_EventScript_BlueFinalBattle
+
+ViridianCity_Gym_EventScript_BlueFinalAgain::
+	msgbox ViridianCity_Gym_Text_BlueFinalAgain, MSGBOX_YESNO
+ViridianCity_Gym_EventScript_BlueFinalBattle::
+	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
+	closemessage
+	trainerbattle_no_intro TRAINER_BLUE_FINAL_HNS, ViridianCity_Gym_Text_BlueFinalDefeat
+	msgbox ViridianCity_Gym_Text_BlueFinalPostBattle, MSGBOX_DEFAULT
 	release
 	end
 
@@ -654,6 +672,58 @@ ViridianCity_Gym_Text_BlueRematchDefeat:
 #else
 	.string "{RIVAL}: Tch… Lost again!\n"
 	.string "But I'm going to beat you someday!$"
+#endif
+
+ViridianCity_Gym_Text_BlueFinal:
+#if GERMAN
+	.string "{RIVAL}: Champ von Kanto, Johto und\n"
+	.string "Hoenn… Du hast es echt geschafft.\p"
+	.string "Ich habe die ganze Zeit trainiert.\n"
+	.string "Mit meinem allerbesten Team.\p"
+	.string "Das hier ist kein Rückkampf.\n"
+	.string "Das ist unser letzter Kampf!\p"
+	.string "Bist du bereit?$"
+#else
+	.string "{RIVAL}: CHAMPION of KANTO, JOHTO\n"
+	.string "and HOENN… You really did it.\p"
+	.string "I've been training this whole time.\n"
+	.string "With my very best team.\p"
+	.string "This isn't just a rematch.\n"
+	.string "This is our final battle!\p"
+	.string "Are you ready?$"
+#endif
+
+ViridianCity_Gym_Text_BlueFinalAgain:
+#if GERMAN
+	.string "{RIVAL}: Wieder da?\p"
+	.string "Willst du noch einmal gegen mein\n"
+	.string "bestes Team antreten?$"
+#else
+	.string "{RIVAL}: Back again?\p"
+	.string "Want to take on my best team\n"
+	.string "one more time?$"
+#endif
+
+ViridianCity_Gym_Text_BlueFinalDefeat:
+#if GERMAN
+	.string "{RIVAL}: Nein! Das kann nicht sein!\n"
+	.string "Du hast mein bestes Team besiegt!$"
+#else
+	.string "{RIVAL}: NO! That can't be!\n"
+	.string "You beat my best!$"
+#endif
+
+ViridianCity_Gym_Text_BlueFinalPostBattle:
+#if GERMAN
+	.string "{RIVAL}: Ha… Du bist und bleibst\n"
+	.string "die Nummer eins.\p"
+	.string "Komm vorbei, wann immer du willst.\n"
+	.string "Ich bin jederzeit bereit!$"
+#else
+	.string "{RIVAL}: Heh… You're still the\n"
+	.string "number one.\p"
+	.string "Come by whenever you like.\n"
+	.string "I'll be ready any time!$"
 #endif
 
 ViridianCity_Gym_Text_GymGuyBlue:

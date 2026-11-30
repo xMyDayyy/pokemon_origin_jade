@@ -217,6 +217,8 @@ CUT_LABELS_ALWAYS = {
     # in state B the scene runs after the warp into Oak's lab.
     "PalletTown_ProfessorOaksLab_EventScript_TroyScene",
     "PalletTown_ProfessorOaksLab_EventScript_Troy",
+    # Blue's final battle comes after the Hoenn title.
+    "ViridianCity_Gym_EventScript_BlueFinal",
     # Jirachi on Route 4 comes after the first trip to Hoenn.
     "Route4_EventScript_TryShowJirachi",
     "Route4_EventScript_WhiteRock",

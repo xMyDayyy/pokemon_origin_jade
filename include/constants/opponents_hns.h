@@ -442,7 +442,8 @@
 #define TRAINER_JANINE_HNS                            429
 #define TRAINER_BLAINE_HNS                            430
 #define TRAINER_BLUE_HNS                              431
-#define TRAINER_BLUE_2_HNS                            432
+// Unused HnS slot, now Blue's final battle after the Hoenn title.
+#define TRAINER_BLUE_FINAL_HNS                        432
 #define TRAINER_WILL_1_HNS                            433
 #define TRAINER_WILL_2_HNS                            434
 #define TRAINER_BRUNO_1_HNS                           435
