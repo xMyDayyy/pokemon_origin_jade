@@ -19,10 +19,21 @@ MeteorFalls_StevensCave_EventScript_Steven::
 	release
 	end
 
+@ Origin Jade: Steven offers a rematch after every win. A save that beat his old
+@ team before the update gets the new team this way.
 MeteorFalls_StevensCave_EventScript_Defeated::
 	applymovement LOCALID_METEOR_FALLS_STEVEN, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox MeteorFalls_StevensCave_Text_MyPredictionCameTrue, MSGBOX_DEFAULT
+	msgbox MeteorFalls_StevensCave_Text_StevenAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, MeteorFalls_StevensCave_EventScript_StevenDeclined
+	closemessage
+	trainerbattle_no_intro TRAINER_STEVEN, MeteorFalls_StevensCave_Text_StevenDefeat
+	msgbox MeteorFalls_StevensCave_Text_StevenAgainPostBattle, MSGBOX_DEFAULT
+	release
+	end
+
+MeteorFalls_StevensCave_EventScript_StevenDeclined::
+	msgbox MeteorFalls_StevensCave_Text_StevenDeclined, MSGBOX_DEFAULT
 	release
 	end
 
@@ -93,3 +104,33 @@ MeteorFalls_StevensCave_Text_MyPredictionCameTrue:
 	.string "Fufufu, even I couldn't tell you that.$"
 #endif
 
+MeteorFalls_StevensCave_Text_StevenAgain:
+#if GERMAN
+	.string "Troy: {PLAYER}{KUN}! Mein Team ist\n"
+	.string "stärker als je zuvor.\p"
+	.string "Wollen wir noch einmal kämpfen?$"
+#else
+	.string "STEVEN: {PLAYER}{KUN}! My team is\n"
+	.string "stronger than ever.\p"
+	.string "Shall we battle once more?$"
+#endif
+
+MeteorFalls_StevensCave_Text_StevenDeclined:
+#if GERMAN
+	.string "Troy: Verstehe. Wenn du so weit bist,\n"
+	.string "findest du mich hier.$"
+#else
+	.string "STEVEN: I see. When you're ready,\n"
+	.string "you know where to find me.$"
+#endif
+
+MeteorFalls_StevensCave_Text_StevenAgainPostBattle:
+#if GERMAN
+	.string "Troy: Großartig! Du wirst immer\n"
+	.string "noch stärker.\p"
+	.string "Komm wieder, wann immer du willst.$"
+#else
+	.string "STEVEN: Amazing! You just keep\n"
+	.string "getting stronger.\p"
+	.string "Come back whenever you like.$"
+#endif

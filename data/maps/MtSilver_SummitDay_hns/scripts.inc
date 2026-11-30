@@ -51,15 +51,38 @@ MtSilver_SummitDay_EventScript_SetDay::
 
 @ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
 @ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
-@ His win still sets FLAG_DEFEATED_RED.
+@ His win still sets FLAG_DEFEATED_RED. After the first win he asks for a rematch, and
+@ only the first win leads into the Hall of Fame. The other two slots count as a win
+@ too, test builds used them.
 MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
+	goto_if_defeated TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
+	goto_if_defeated TRAINER_RIVAL_CYNDAQUIL_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
+	goto_if_defeated TRAINER_RIVAL_TOTODILE_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	msgbox MtSilver_SummitDay_Text_SilverIntro, MSGBOX_DEFAULT
 	closemessage
 	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
 	goto MtSilver_SummitDay_EventScript_SilverOnDefeat
+
+@ Rematch: same team, afterwards back on the summit without the Hall of Fame.
+MtSilver_SummitDay_EventScript_SilverAgain::
+	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
+	msgbox MtSilver_SummitDay_Text_SilverAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, MtSilver_SummitDay_EventScript_SilverDeclined
+	closemessage
+	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
+	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
+	setflag FLAG_DEFEATED_RED
+	release
+	end
+
+MtSilver_SummitDay_EventScript_SilverDeclined::
+	msgbox MtSilver_SummitDay_Text_SilverDeclined, MSGBOX_DEFAULT
+	fadedefaultbgm
+	release
+	end
 
 MtSilver_SummitDay_EventScript_SilverOnDefeat::
 	playse SE_M_BLIZZARD
@@ -98,6 +121,26 @@ MtSilver_SummitDay_Text_SilverIntro:
 	.string "My POKéMON and I aren't holding\n"
 	.string "anything back.\p"
 	.string "This is our final battle!$"
+#endif
+
+MtSilver_SummitDay_Text_SilverAgain:
+#if GERMAN
+	.string "…Du bist wieder da, {PLAYER}.\p"
+	.string "Ich habe weiter trainiert.\n"
+	.string "Kämpfst du noch einmal gegen mich?$"
+#else
+	.string "…You came back, {PLAYER}.\p"
+	.string "I've kept on training.\n"
+	.string "Will you battle me again?$"
+#endif
+
+MtSilver_SummitDay_Text_SilverDeclined:
+#if GERMAN
+	.string "…Pah. Dann eben nicht.\n"
+	.string "Ich trainiere weiter.$"
+#else
+	.string "…Humph. Fine.\n"
+	.string "I'll keep training.$"
 #endif
 
 MtSilver_SummitDay_Text_SilverBeaten:
