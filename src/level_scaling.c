@@ -357,6 +357,17 @@ static u32 GetRematchProgressStep(void)
     return 3 * REMATCH_BAND_STEPS_PER_REGION - 1;
 }
 
+// Ace of a league rematch at P plus this offset, by room (GetLeagueRematchRoom).
+static const s8 sLeagueRoomOffsets[LEAGUE_ROOM_COUNT] =
+{
+    [LEAGUE_ROOM_NONE]     = 0,
+    [LEAGUE_ROOM_1]        = LEAGUE_ROOM_1_OFFSET,
+    [LEAGUE_ROOM_2]        = LEAGUE_ROOM_2_OFFSET,
+    [LEAGUE_ROOM_3]        = LEAGUE_ROOM_3_OFFSET,
+    [LEAGUE_ROOM_4]        = LEAGUE_ROOM_4_OFFSET,
+    [LEAGUE_ROOM_CHAMPION] = LEAGUE_CHAMPION_OFFSET,
+};
+
 // level, ace: fixed levels. The ace goes into [P + low, P + high], the others keep
 // their distance to it.
 static u8 ApplyRematchLevelBand(u8 level, u8 ace, s32 low, s32 high)
@@ -959,14 +970,21 @@ u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, 
 
 #if LEVEL_REMAP == TRUE
 #if REMATCH_LEVEL_BAND == TRUE
-    // Phone rematches: up to the player's level. Gym leader, Elite Four and champion
-    // rematches of all regions: just above. Both follow the progress step.
+    // Phone rematches: up to the player's level. Gym leader rematches of all regions:
+    // just above. Elite Four and champion rematches: a fixed offset per room. All
+    // follow the progress step.
+    u32 room;
+
     if (partyMaxLevel != 0 && IsNormalPhoneRematchBattle(trainerId))
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
                                      -REMATCH_BAND_BELOW, -REMATCH_BAND_ABOVE);
-    if (partyMaxLevel != 0 && (IsLeaderRematchBattle(trainerId) || IsLeagueRematchBattle(trainerId)))
+    if (partyMaxLevel != 0 && IsLeaderRematchBattle(trainerId))
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
                                      LEADER_REMATCH_BAND_LOW, LEADER_REMATCH_BAND_HIGH);
+    room = GetLeagueRematchRoom(trainerId);
+    if (partyMaxLevel != 0 && room != LEAGUE_ROOM_NONE)
+        return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
+                                     sLeagueRoomOffsets[room], sLeagueRoomOffsets[room]);
 #endif
     return RemapTrainerLevel(trainer, level);
 #endif

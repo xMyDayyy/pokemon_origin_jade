@@ -2625,24 +2625,26 @@ bool32 IsNormalPhoneRematchBattle(u16 trainerId)
 }
 
 #if defined(POKEMON_HNS)
-// Hoenn rows of gRematchTable from firstRow to lastRow: TRUE for the rematch teams
-// (columns 1 to 4), not for the first battle (column 0).
-static bool32 IsHoennRematchTier(u16 trainerId, u32 firstRow, u32 lastRow)
+// Hoenn rows of gRematchTable from firstRow to lastRow: the row of a rematch team
+// (columns 1 to 4), -1 for the first battle (column 0) or another trainer.
+static s32 GetHoennRematchTierRow(u16 trainerId, u32 firstRow, u32 lastRow)
 {
     u32 i, j;
 
     for (i = firstRow; i <= lastRow; i++)
     {
         if (gRematchTable[i].trainerIds[0] == trainerId)
-            return FALSE;
+            return -1;
         for (j = 1; j < REMATCHES_COUNT; j++)
         {
             if (gRematchTable[i].trainerIds[j] == trainerId)
-                return TRUE;
+                return i;
         }
     }
-    return FALSE;
+    return -1;
 }
+
+STATIC_ASSERT(REMATCH_WALLACE - REMATCH_SIDNEY == LEAGUE_ROOM_CHAMPION - LEAGUE_ROOM_1, sHoennLeagueRowsAreRooms);
 #endif
 
 // Gym leader rematch teams of all three regions, by trainer id or class, so every
@@ -2677,46 +2679,59 @@ bool32 IsLeaderRematchBattle(u16 trainerId)
     case TRAINER_CLAIR_POSTOBC_HNS:
         return TRUE;
     default:
-        return IsHoennRematchTier(trainerId, REMATCH_ROXANNE, REMATCH_JUAN);
+        return GetHoennRematchTierRow(trainerId, REMATCH_ROXANNE, REMATCH_JUAN) >= 0;
     }
 #else
     return FALSE;
 #endif
 }
 
-// Elite Four and champion rematch teams of all three regions, by trainer id:
-// Kanto after the Kanto title, Johto after the Johto title (_2 and POSTOBC),
-// Hoenn after the Hoenn title (Sidney to Wallace _2). Red is not part of it.
-bool32 IsLeagueRematchBattle(u16 trainerId)
+// Elite Four and champion rematch teams of all three regions, by trainer id, with the
+// room of the league (LEAGUE_ROOM_1 to LEAGUE_ROOM_CHAMPION, LEAGUE_ROOM_NONE otherwise):
+// Kanto after the Kanto title (Lorelei, Bruno, Agatha, Lance _2, champion Blue),
+// Johto after the Johto title (Will, Koga, Bruno, Karen, Lance _2 and POSTOBC),
+// Hoenn after the Hoenn title (Sidney, Phoebe, Glacia, Drake, Wallace _2).
+// Red is not part of it.
+u32 GetLeagueRematchRoom(u16 trainerId)
 {
 #if defined(POKEMON_HNS)
+    s32 row;
+
     switch (trainerId)
     {
     case TRAINER_NONE:
-        return FALSE;
+        return LEAGUE_ROOM_NONE;
     case TRAINER_ELITE_FOUR_LORELEI_2:
+    case TRAINER_WILL_2_HNS:
+    case TRAINER_WILL_POSTOBC_HNS:
+        return LEAGUE_ROOM_1;
     case TRAINER_ELITE_FOUR_BRUNO_2:
+    case TRAINER_KOGA_2_HNS:
+    case TRAINER_KOGA_POSTOBC_HNS:
+        return LEAGUE_ROOM_2;
     case TRAINER_ELITE_FOUR_AGATHA_2:
+    case TRAINER_BRUNO_2_HNS:
+    case TRAINER_BRUNO_POSTOBC_HNS:
+        return LEAGUE_ROOM_3;
     case TRAINER_ELITE_FOUR_LANCE_2:
+    case TRAINER_KAREN_2_HNS:
+    case TRAINER_KAREN_POSTOBC_HNS:
+        return LEAGUE_ROOM_4;
     case TRAINER_CHAMPION_REMATCH_SQUIRTLE:
     case TRAINER_CHAMPION_REMATCH_BULBASAUR:
     case TRAINER_CHAMPION_REMATCH_CHARMANDER:
-    case TRAINER_WILL_2_HNS:
-    case TRAINER_KOGA_2_HNS:
-    case TRAINER_BRUNO_2_HNS:
-    case TRAINER_KAREN_2_HNS:
     case TRAINER_LANCE_2_HNS:
-    case TRAINER_WILL_POSTOBC_HNS:
-    case TRAINER_KOGA_POSTOBC_HNS:
-    case TRAINER_BRUNO_POSTOBC_HNS:
-    case TRAINER_KAREN_POSTOBC_HNS:
     case TRAINER_LANCE_POSTOBC_HNS:
-        return TRUE;
+        return LEAGUE_ROOM_CHAMPION;
     default:
-        return IsHoennRematchTier(trainerId, REMATCH_SIDNEY, REMATCH_WALLACE);
+        // Rows REMATCH_SIDNEY to REMATCH_WALLACE are the rooms in order.
+        row = GetHoennRematchTierRow(trainerId, REMATCH_SIDNEY, REMATCH_WALLACE);
+        if (row < 0)
+            return LEAGUE_ROOM_NONE;
+        return LEAGUE_ROOM_1 + (row - REMATCH_SIDNEY);
     }
 #else
-    return FALSE;
+    return LEAGUE_ROOM_NONE;
 #endif
 }
 

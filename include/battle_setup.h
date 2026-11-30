@@ -6,6 +6,19 @@
 
 #define REMATCHES_COUNT 5
 
+// Room of a league rematch (GetLeagueRematchRoom), the level offset per room is in
+// config/level_remap.h.
+enum LeagueRematchRoom
+{
+    LEAGUE_ROOM_NONE,
+    LEAGUE_ROOM_1,
+    LEAGUE_ROOM_2,
+    LEAGUE_ROOM_3,
+    LEAGUE_ROOM_4,
+    LEAGUE_ROOM_CHAMPION,
+    LEAGUE_ROOM_COUNT,
+};
+
 struct RematchTrainer
 {
     u16 trainerIds[REMATCHES_COUNT];
@@ -106,7 +119,7 @@ bool32 HasEnoughBadgesForRematch(void);
 bool32 HasEnoughBadgesForRematchOf(u32 rematchIdx);
 bool32 IsNormalPhoneRematchBattle(u16 trainerId);
 bool32 IsLeaderRematchBattle(u16 trainerId);
-bool32 IsLeagueRematchBattle(u16 trainerId);
+u32 GetLeagueRematchRoom(u16 trainerId);
 bool32 DoesSomeoneWantRematchIn(u16 mapGroup, u16 mapNum);
 bool32 IsRematchTrainerIn(u16 mapGroup, u16 mapNum);
 u16 GetLastBeatenRematchTrainerId(u16 trainerId);
