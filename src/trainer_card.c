@@ -726,7 +726,8 @@ static bool8 HasAllFrontierSymbols(void)
 }
 
 #if IS_HNS
-// Silver on the Mt. Silver summit, one team per Johto starter.
+// Silver on the Mt. Silver summit: one fixed team in TRAINER_RIVAL_CHIKORITA_6_HNS.
+// The other two slots held starter teams in test builds and still count.
 static bool32 HasBeatenSummitSilver(void)
 {
     return HasTrainerBeenFought(TRAINER_RIVAL_CYNDAQUIL_6_HNS)

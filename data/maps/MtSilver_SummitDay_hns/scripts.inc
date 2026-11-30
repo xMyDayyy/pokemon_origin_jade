@@ -1,6 +1,7 @@
 MtSilver_SummitDay_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, MtSilver_SummitDay_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, MtSilver_SummitDay_OnFrame
+	map_script MAP_SCRIPT_ON_RESUME, MtSilver_SummitDay_OnResume
 	.byte 0
 
 MtSilver_SummitDay_OnFrame::
@@ -16,7 +17,29 @@ MtSilver_SummitDay_OnTransition:
 	setescapewarp MAP_MT_SILVER_OUTSIDE_HNS, 17, 8
 	call_if_set FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetNight
 	call_if_unset FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetDay
+	@ Origin Jade: Silver waits on the summit only after the Hoenn title, like Blue's
+	@ final battle. Mt. Silver itself still opens with the Johto title.
+	call_if_unset FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_HideSilver
+	call_if_set FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_ShowSilver
 	end
+
+@ A save made on the summit before the Hoenn title keeps its loaded objects.
+MtSilver_SummitDay_OnResume:
+	call_if_unset FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_RemoveSilver
+	end
+
+MtSilver_SummitDay_EventScript_HideSilver::
+	setflag FLAG_HIDE_MTSILVER_RED
+	return
+
+MtSilver_SummitDay_EventScript_ShowSilver::
+	clearflag FLAG_HIDE_MTSILVER_RED
+	return
+
+MtSilver_SummitDay_EventScript_RemoveSilver::
+	setflag FLAG_HIDE_MTSILVER_RED
+	removeobject LOCALID_MTSILVER_SILVER
+	return
 
 MtSilver_SummitDay_EventScript_SetNight::
 	setmaplayoutindex LAYOUT_MT_SILVER_SUMMIT_NIGHT_HNS
@@ -26,30 +49,17 @@ MtSilver_SummitDay_EventScript_SetDay::
 	setmaplayoutindex LAYOUT_MT_SILVER_SUMMIT_DAY_HNS
 	return
 
-@ Origin Jade: Silver waits on the summit instead of Red, all six at level 100
-@ (TRAINER_RIVAL_*_6_HNS, unused HnS slots). His win still sets FLAG_DEFEATED_RED.
+@ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
+@ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
+@ His win still sets FLAG_DEFEATED_RED.
 MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	msgbox MtSilver_SummitDay_Text_SilverIntro, MSGBOX_DEFAULT
 	closemessage
-	call_if_eq VAR_JOHTO_STARTER_MON, 0, MtSilver_SummitDay_EventScript_SilverCyndaquil
-	call_if_eq VAR_JOHTO_STARTER_MON, 1, MtSilver_SummitDay_EventScript_SilverTotodile
-	call_if_eq VAR_JOHTO_STARTER_MON, 2, MtSilver_SummitDay_EventScript_SilverChikorita
-	goto MtSilver_SummitDay_EventScript_SilverOnDefeat
-
-MtSilver_SummitDay_EventScript_SilverCyndaquil::
-	trainerbattle_no_intro TRAINER_RIVAL_CYNDAQUIL_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
-	return
-
-MtSilver_SummitDay_EventScript_SilverTotodile::
-	trainerbattle_no_intro TRAINER_RIVAL_TOTODILE_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
-	return
-
-MtSilver_SummitDay_EventScript_SilverChikorita::
 	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
-	return
+	goto MtSilver_SummitDay_EventScript_SilverOnDefeat
 
 MtSilver_SummitDay_EventScript_SilverOnDefeat::
 	playse SE_M_BLIZZARD

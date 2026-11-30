@@ -459,7 +459,8 @@
 #define TRAINER_RIVAL_CHIKORITA_3_HNS                 445
 #define TRAINER_RIVAL_CHIKORITA_4_HNS                 446
 #define TRAINER_RIVAL_CHIKORITA_5_HNS                 447
-// Unused HnS slot, now Silver on the Mt. Silver summit.
+// Unused HnS slot, now Silver on the Mt. Silver summit (one fixed team for every
+// starter). TRAINER_RIVAL_CYNDAQUIL_6_HNS and TRAINER_RIVAL_TOTODILE_6_HNS are unused again.
 #define TRAINER_RIVAL_CHIKORITA_6_HNS                 448
 #define TRAINER_RIVAL_CHIKORITA_7_HNS                 449
 #define TRAINER_RIVAL_CYNDAQUIL_1_HNS                 450
@@ -467,7 +468,6 @@
 #define TRAINER_RIVAL_CYNDAQUIL_3_HNS                 452
 #define TRAINER_RIVAL_CYNDAQUIL_4_HNS                 453
 #define TRAINER_RIVAL_CYNDAQUIL_5_HNS                 454
-// Unused HnS slot, now Silver on the Mt. Silver summit.
 #define TRAINER_RIVAL_CYNDAQUIL_6_HNS                 455
 #define TRAINER_RIVAL_CYNDAQUIL_7_HNS                 456
 #define TRAINER_RIVAL_TOTODILE_1_HNS                  457
@@ -475,7 +475,6 @@
 #define TRAINER_RIVAL_TOTODILE_3_HNS                  459
 #define TRAINER_RIVAL_TOTODILE_4_HNS                  460
 #define TRAINER_RIVAL_TOTODILE_5_HNS                  461
-// Unused HnS slot, now Silver on the Mt. Silver summit.
 #define TRAINER_RIVAL_TOTODILE_6_HNS                  462
 #define TRAINER_RIVAL_TOTODILE_7_HNS                  463
 #define TRAINER_RED_HNS                             464

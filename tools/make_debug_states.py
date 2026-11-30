@@ -219,6 +219,8 @@ CUT_LABELS_ALWAYS = {
     "PalletTown_ProfessorOaksLab_EventScript_Troy",
     # Blue's final battle comes after the Hoenn title.
     "ViridianCity_Gym_EventScript_BlueFinal",
+    # Silver on the Mt. Silver summit comes after the Hoenn title too.
+    "MtSilver_SummitDay_EventScript_Silver",
     # Jirachi on Route 4 comes after the first trip to Hoenn.
     "Route4_EventScript_TryShowJirachi",
     "Route4_EventScript_WhiteRock",
@@ -645,7 +647,7 @@ MANUAL_FLAGS_B = {
     "FLAG_HIDE_LAB_POLICEMAN": 1, "FLAG_HIDE_NEWBARKTOWN_LAB_AIDE": 0,
     "FLAG_HIDE_VIOLET_CITY_AIDE": 1, "FLAG_HIDE_VIOLET_CITY_KIMONO_GIRL": 1,
     "FLAG_RECEIVED_FIRST_BALLS": 1,
-    # Red beaten; he returns for rematches.
+    # Silver on the summit: the map shows him only after the Hoenn title.
     "FLAG_HIDE_MTSILVER_RED": 0,
     # Rocket Hideout done.
     "FLAG_HIDE_ROCKETHIDEOUT2_ARIANA_AND_GRUNT": 1, "FLAG_HIDE_ROCKETHIDEOUT2_LANCE_DRAGONITE": 1,
