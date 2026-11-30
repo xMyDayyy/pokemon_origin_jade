@@ -874,18 +874,9 @@ static const struct ModernBattleGfx sModernBattleGfx[BATTLE_ENVIRONMENT_COUNT] =
         .entry = MODERN_ENTRY(BuildingModern),
         .palette = gBattleEnvironmentPalette_StadiumLance,
     },
-    [BATTLE_ENVIRONMENT_GROUDON] =
-    {
-        .background = MODERN_BACKGROUND(CaveModern),
-        .entry = MODERN_ENTRY(CaveModern),
-        .palette = gBattleEnvironmentPalette_GroudonModern,
-    },
-    [BATTLE_ENVIRONMENT_KYOGRE] =
-    {
-        .background = MODERN_BACKGROUND(WaterModern),
-        .entry = MODERN_ENTRY(UnderwaterModern),
-        .palette = gBattleEnvironmentPalette_KyogreModern,
-    },
+    // No modern entry for GROUDON and KYOGRE: the GroudonModern and KyogreModern palettes
+    // do not fit the CaveModern and WaterModern tiles (those use 7 colors, the palettes
+    // 15 in another order), so both keep Emerald's own background in either option.
     [BATTLE_ENVIRONMENT_RAYQUAZA] =
     {
         .background = MODERN_BACKGROUND(SkyModern),
