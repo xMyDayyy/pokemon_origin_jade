@@ -45,7 +45,7 @@ static const u8 sRadioStationName_LetsAllSing[]     = _("Lasst uns singen!");
 static const u8 sRadioStationName_LetsAllSing[]     = _("Let's All Sing!");
 #endif
 #if GERMAN
-static const u8 sRadioStationName_PokeFlute[]       = _("PokéFlöte");
+static const u8 sRadioStationName_PokeFlute[]       = _("Pokéflöte");
 #else
 static const u8 sRadioStationName_PokeFlute[]       = _("POKé FLUTE");
 #endif
