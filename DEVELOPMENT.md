@@ -37,6 +37,10 @@ Run with `python3 -I tools/<name>`:
 | `simulate_progress.py` | Progression: all three titles, unreachable maps and items. |
 | `check_regions.py` | Species per region (wild tables, Pokédex order). |
 
+## GB Player music
+
+With the GB Player on (`FLAG_SYS_GBS_ENABLED`), `GetSong` (`src/m4a.c`) plays the Game Boy version of a song from `sound/songs/gbs/`. Kanto takes `gGBSSongTableKanto` first and then the Red/Blue entries at the top of `gGBSSongTable` (both in `sound/song_table.inc`); Johto and Hoenn play the Gold/Silver/Crystal tracks. The Red/Blue songs (`gbs_rb_*`) are converted from pret/pokered with `python3 -I tools/pokered2gbs.py`.
+
 ## Rules
 
 - **Saves:** from the beta release on, the save layout is frozen: no new or moved flags, vars, maps, heal locations or save block fields without agreement. New flags only go to free ids (`check_flags.py --free`).

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "gba/m4a_internal.h"
+#include "regions.h"
 #include "global.h"
 
 extern const u8 gCgb3Vol[];
@@ -113,6 +114,16 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
     if (gbsEnabled)
     {
         int i;
+        // Origin Jade: in Kanto the GB Player plays the Red/Blue music, also for the song
+        // ids that Johto and Hoenn share (victory, surf, bike, encounter themes ...).
+        if (GetCurrentRegion() == REGION_KANTO)
+        {
+            for (i = 0; gGBSSongTableKanto[i].songID != 0xFFFFFFFF; i++)
+            {
+                if (gGBSSongTableKanto[i].songID == songID)
+                    return &gGBSSongTableKanto[i].song;
+            }
+        }
         for (i = 0; gGBSSongTable[i].songID != 0xFFFFFFFF; i++)
         {
             if (gGBSSongTable[i].songID == songID)
@@ -213,6 +224,11 @@ static bool32 IsGBSSongHeader(const struct SongHeader *header)
     for (i = 0; gGBSSongTable[i].songID != 0xFFFFFFFF; i++)
     {
         if (gGBSSongTable[i].song.header == header)
+            return TRUE;
+    }
+    for (i = 0; gGBSSongTableKanto[i].songID != 0xFFFFFFFF; i++)
+    {
+        if (gGBSSongTableKanto[i].song.header == header)
             return TRUE;
     }
     return FALSE;
