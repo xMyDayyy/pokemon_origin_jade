@@ -79,6 +79,19 @@ ViridianCity_Gym_EventScript_BlueClosed::
 	release
 	end
 
+@ The hidden Macho Brace lies on Giovanni's spot (2, 2), outside Blue's layout. In Blue's
+@ layout it waits in the right alcove (22, 9, outside the FireRed layout) with the same
+@ flag, as a sign event so the flag stays unique to one hidden item.
+ViridianCity_Gym_EventScript_MachoBraceBlue::
+	goto_if_unset FLAG_HIDDEN_ITEM_VIRIDIAN_CITY_GYM_MACHO_BRACE, ViridianCity_Gym_EventScript_FindMachoBraceBlue
+	end
+
+ViridianCity_Gym_EventScript_FindMachoBraceBlue::
+	setvar VAR_0x8004, FLAG_HIDDEN_ITEM_VIRIDIAN_CITY_GYM_MACHO_BRACE
+	setvar VAR_0x8005, ITEM_MACHO_BRACE
+	setvar VAR_0x8009, 1
+	goto EventScript_HiddenItemScript
+
 ViridianCity_Gym_EventScript_Giovanni::
 	famechecker FAMECHECKER_GIOVANNI, FCPICKSTATE_COLORED, UpdatePickStateFromSpecialVar8005
 	trainerbattle_single TRAINER_LEADER_GIOVANNI, ViridianCity_Gym_Text_GiovanniIntro, ViridianCity_Gym_Text_GiovanniDefeat, ViridianCity_Gym_EventScript_DefeatedGiovanni, NO_MUSIC

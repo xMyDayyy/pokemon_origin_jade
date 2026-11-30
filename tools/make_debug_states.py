@@ -218,6 +218,8 @@ CUT_LABELS_ALWAYS = {
     # Blue leads the Viridian Gym only after the Hoenn title (final battle).
     "ViridianCity_Gym_EventScript_BlueLeader",
     "ViridianCity_Gym_EventScript_BlueFinal",
+    # Second spot of the hidden Macho Brace in Blue's layout (same flag as 2, 2).
+    "ViridianCity_Gym_EventScript_MachoBraceBlue",
     # Silver on the Mt. Silver summit comes after the Hoenn title too.
     "MtSilver_SummitDay_EventScript_Silver",
     # Jirachi on Route 4 comes after the first trip to Hoenn.
