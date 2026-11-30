@@ -1224,6 +1224,13 @@ gGBSSongTableKanto::
 	song_gbs MUS_HG_VS_TRAINER_KANTO, gbs_rb_trainerbattle_Header, 0, 0
 	song_gbs MUS_HG_VS_WILD_KANTO, gbs_rb_wildbattle_Header, 0, 0
 	song_gbs MUS_RG_VS_LEGEND, gbs_rb_wildbattle_Header, 0, 0
+	@ HnS battle themes heard in Kanto. Red/Blue has no own rival or Rocket theme, both
+	@ battles play the trainer theme there. The Johto League on the Indigo Plateau keeps
+	@ Gold/Silver (IsGen1MusicArea).
+	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, gbs_rb_gymleaderbattle_Header, 0, 0	@ leader rematches, Blue's final battle
+	song_gbs MUS_HG_VS_CHAMPION, gbs_rb_finalbattle_Header, 0, 0
+	song_gbs MUS_HG_VS_RIVAL, gbs_rb_trainerbattle_Header, 0, 0
+	song_gbs MUS_HG_VS_ROCKET, gbs_rb_trainerbattle_Header, 0, 0
 	song_gbs MUS_HG_VICTORY_TRAINER, gbs_rb_defeatedtrainer_Header, 0, 0
 	song_gbs MUS_HG_VICTORY_WILD, gbs_rb_defeatedwildmon_Header, 0, 0
 	song_gbs MUS_HG_VICTORY_GYM_LEADER, gbs_rb_defeatedgymleader_Header, 0, 0
