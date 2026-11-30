@@ -11,21 +11,18 @@ SaffronCity_Gym_EventScript_Sabrina::
 	end
 
 @ Rematch after the Kanto title: as often as the player likes, money only.
-@ After the Johto title the POSTOBC team. Level band: FLAG_TEMP_KANTO_LEADER_REMATCH.
+@ After the Johto title the POSTOBC team. Level band: IsLeaderRematchBattle (leader class).
 SaffronCity_Gym_EventScript_SabrinaRematch::
 	msgbox SaffronCity_Gym_Text_SabrinaRematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
-	setflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	goto_if_set FLAG_IS_JOHTO_CHAMPION, SaffronCity_Gym_EventScript_SabrinaRematchPostJohto
 	trainerbattle_no_intro TRAINER_SABRINA_HNS, SaffronCity_Gym_Text_SabrinaRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 
 SaffronCity_Gym_EventScript_SabrinaRematchPostJohto::
 	trainerbattle_no_intro TRAINER_SABRINA_POSTOBC_HNS, SaffronCity_Gym_Text_SabrinaRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 

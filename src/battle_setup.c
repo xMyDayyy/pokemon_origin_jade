@@ -2624,28 +2624,83 @@ bool32 IsNormalPhoneRematchBattle(u16 trainerId)
     return tableId >= 0 && tableId < REMATCH_SPECIAL_TRAINER_START;
 }
 
-// Kanto gym leader rematch in the gym (HnS Kanto leader class, script set
-// FLAG_TEMP_KANTO_LEADER_REMATCH): trainerId is the opponent.
-bool32 IsKantoLeaderRematchBattle(u16 trainerId)
+#if defined(POKEMON_HNS)
+// Hoenn rows of gRematchTable from firstRow to lastRow: TRUE for the rematch teams
+// (columns 1 to 4), not for the first battle (column 0).
+static bool32 IsHoennRematchTier(u16 trainerId, u32 firstRow, u32 lastRow)
+{
+    u32 i, j;
+
+    for (i = firstRow; i <= lastRow; i++)
+    {
+        if (gRematchTable[i].trainerIds[0] == trainerId)
+            return FALSE;
+        for (j = 1; j < REMATCHES_COUNT; j++)
+        {
+            if (gRematchTable[i].trainerIds[j] == trainerId)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+#endif
+
+// Gym leader rematch teams of all three regions, by trainer id or class, so every
+// way into the battle gets the leader band:
+// Kanto: HnS Kanto leader class (rematches in the gyms, Janine's and Blue's
+// first battle). Johto: the _2 and POSTOBC teams. Hoenn: the rematch tiers of
+// Roxanne to Juan (gRematchTable).
+bool32 IsLeaderRematchBattle(u16 trainerId)
 {
 #if defined(POKEMON_HNS)
-    if (!FlagGet(FLAG_TEMP_KANTO_LEADER_REMATCH))
+    if (trainerId == TRAINER_NONE || trainerId >= TRAINERS_COUNT)
         return FALSE;
-    if (trainerId == TRAINER_NONE || trainerId != TRAINER_BATTLE_PARAM.opponentA)
-        return FALSE;
-    return GetTrainerClassFromId(trainerId) == TRAINER_CLASS_LEADER_KANTO_HNS;
+    if (GetTrainerClassFromId(trainerId) == TRAINER_CLASS_LEADER_KANTO_HNS)
+        return TRUE;
+    switch (trainerId)
+    {
+    case TRAINER_FALKNER_2_HNS:
+    case TRAINER_BUGSY_2_HNS:
+    case TRAINER_WHITNEY_2_HNS:
+    case TRAINER_MORTY_2_HNS:
+    case TRAINER_CHUCK_2_HNS:
+    case TRAINER_JASMINE_2_HNS:
+    case TRAINER_PRYCE_2_HNS:
+    case TRAINER_CLAIR_2_HNS:
+    case TRAINER_FALKNER_POSTOBC_HNS:
+    case TRAINER_BUGSY_POSTOBC_HNS:
+    case TRAINER_WHITNEY_POSTOBC_HNS:
+    case TRAINER_MORTY_POSTOBC_HNS:
+    case TRAINER_CHUCK_POSTOBC_HNS:
+    case TRAINER_JASMINE_POSTOBC_HNS:
+    case TRAINER_PRYCE_POSTOBC_HNS:
+    case TRAINER_CLAIR_POSTOBC_HNS:
+        return TRUE;
+    default:
+        return IsHoennRematchTier(trainerId, REMATCH_ROXANNE, REMATCH_JUAN);
+    }
 #else
     return FALSE;
 #endif
 }
 
-// Johto league rematch teams (after the Johto title) and Red: by trainer id, so
-// every way into these battles gets the level floor without a script flag.
+// Elite Four and champion rematch teams of all three regions, by trainer id:
+// Kanto after the Kanto title, Johto after the Johto title (_2 and POSTOBC),
+// Hoenn after the Hoenn title (Sidney to Wallace _2). Red is not part of it.
 bool32 IsLeagueRematchBattle(u16 trainerId)
 {
 #if defined(POKEMON_HNS)
     switch (trainerId)
     {
+    case TRAINER_NONE:
+        return FALSE;
+    case TRAINER_ELITE_FOUR_LORELEI_2:
+    case TRAINER_ELITE_FOUR_BRUNO_2:
+    case TRAINER_ELITE_FOUR_AGATHA_2:
+    case TRAINER_ELITE_FOUR_LANCE_2:
+    case TRAINER_CHAMPION_REMATCH_SQUIRTLE:
+    case TRAINER_CHAMPION_REMATCH_BULBASAUR:
+    case TRAINER_CHAMPION_REMATCH_CHARMANDER:
     case TRAINER_WILL_2_HNS:
     case TRAINER_KOGA_2_HNS:
     case TRAINER_BRUNO_2_HNS:
@@ -2656,33 +2711,9 @@ bool32 IsLeagueRematchBattle(u16 trainerId)
     case TRAINER_BRUNO_POSTOBC_HNS:
     case TRAINER_KAREN_POSTOBC_HNS:
     case TRAINER_LANCE_POSTOBC_HNS:
-    case TRAINER_RED_HNS:
-    case TRAINER_RED_POSTOBC_HNS:
         return TRUE;
     default:
-        return FALSE;
-    }
-#else
-    return FALSE;
-#endif
-}
-
-// Kanto's Elite Four and champion rematch teams (after the Kanto title).
-bool32 IsKantoLeagueRematchBattle(u16 trainerId)
-{
-#if defined(POKEMON_HNS)
-    switch (trainerId)
-    {
-    case TRAINER_ELITE_FOUR_LORELEI_2:
-    case TRAINER_ELITE_FOUR_BRUNO_2:
-    case TRAINER_ELITE_FOUR_AGATHA_2:
-    case TRAINER_ELITE_FOUR_LANCE_2:
-    case TRAINER_CHAMPION_REMATCH_SQUIRTLE:
-    case TRAINER_CHAMPION_REMATCH_BULBASAUR:
-    case TRAINER_CHAMPION_REMATCH_CHARMANDER:
-        return TRUE;
-    default:
-        return FALSE;
+        return IsHoennRematchTier(trainerId, REMATCH_SIDNEY, REMATCH_WALLACE);
     }
 #else
     return FALSE;

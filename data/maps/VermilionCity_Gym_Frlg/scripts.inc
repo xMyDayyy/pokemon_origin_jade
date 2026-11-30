@@ -211,21 +211,18 @@ VermilionCity_Gym_EventScript_LtSurge::
 	end
 
 @ Rematch after the Kanto title: as often as the player likes, money only.
-@ After the Johto title the POSTOBC team. Level band: FLAG_TEMP_KANTO_LEADER_REMATCH.
+@ After the Johto title the POSTOBC team. Level band: IsLeaderRematchBattle (leader class).
 VermilionCity_Gym_EventScript_LtSurgeRematch::
 	msgbox VermilionCity_Gym_Text_LtSurgeRematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
-	setflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	goto_if_set FLAG_IS_JOHTO_CHAMPION, VermilionCity_Gym_EventScript_LtSurgeRematchPostJohto
 	trainerbattle_no_intro TRAINER_LTSURGE_HNS, VermilionCity_Gym_Text_LtSurgeRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 
 VermilionCity_Gym_EventScript_LtSurgeRematchPostJohto::
 	trainerbattle_no_intro TRAINER_LTSURGE_POSTOBC_HNS, VermilionCity_Gym_Text_LtSurgeRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 
