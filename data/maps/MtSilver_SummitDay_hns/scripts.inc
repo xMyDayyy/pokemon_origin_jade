@@ -51,9 +51,9 @@ MtSilver_SummitDay_EventScript_SetDay::
 
 @ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
 @ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
-@ His win still sets FLAG_DEFEATED_RED. After the first win he asks for a rematch, and
-@ only the first win leads into the Hall of Fame. The other two slots count as a win
-@ too, test builds used them.
+@ After the first win he asks for a rematch. Every win ends on the summit, no Hall of
+@ Fame (it only follows the league titles). The win still sets FLAG_DEFEATED_RED, which
+@ nothing waits for any more. The other two slots count as a win too, test builds used them.
 MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
@@ -64,15 +64,17 @@ MtSilver_SummitDay_EventScript_Silver::
 	msgbox MtSilver_SummitDay_Text_SilverIntro, MSGBOX_DEFAULT
 	closemessage
 	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
+	special GivePartyMonLandRibbon
 	goto MtSilver_SummitDay_EventScript_SilverOnDefeat
 
-@ Rematch: same team, afterwards back on the summit without the Hall of Fame.
+@ Rematch: same team.
 MtSilver_SummitDay_EventScript_SilverAgain::
 	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
 	msgbox MtSilver_SummitDay_Text_SilverAgain, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, MtSilver_SummitDay_EventScript_SilverDeclined
 	closemessage
 	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
+MtSilver_SummitDay_EventScript_SilverOnDefeat::
 	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_RED
 	release
@@ -82,28 +84,6 @@ MtSilver_SummitDay_EventScript_SilverDeclined::
 	msgbox MtSilver_SummitDay_Text_SilverDeclined, MSGBOX_DEFAULT
 	fadedefaultbgm
 	release
-	end
-
-MtSilver_SummitDay_EventScript_SilverOnDefeat::
-	playse SE_M_BLIZZARD
-	@ Origin Jade: afterwards the player wakes up in their room in Pallet Town, without credits,
-	@ as after every Johto title.
-	setrespawn HEAL_LOCATION_PALLET_TOWN_PLAYERS_ROOM
-	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
-	special GivePartyMonLandRibbon
-	closemessage
-	fadescreenswapbuffers FADE_TO_BLACK
-	setflag FLAG_HIDE_MTSILVER_RED
-	removeobject LOCALID_MTSILVER_SILVER
-	fadescreenswapbuffers FADE_FROM_BLACK
-	delay 180
-	fadescreenspeed FADE_TO_BLACK, 24
-	@ Unlocks the stronger Elite Four rematches, as Red did before.
-	setflag FLAG_DEFEATED_RED
-	clearflag FLAG_HIDE_MTSILVER_RED
-	special GameClearNoCredits
-	waitstate
-	releaseall
 	end
 
 MtSilver_SummitDay_Text_SilverIntro:
