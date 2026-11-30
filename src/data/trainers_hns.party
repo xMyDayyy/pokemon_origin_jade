@@ -10928,57 +10928,75 @@ Pic: Silver Hns
 Gender: Male
 Music: Silver
 Double Battle: No
-AI: Basic Trainer
+AI: Smart Trainer / Prediction / HP Aware
 Mugshot: Dark Red
-Items: Full Restore / Full Restore
+Items: Full Restore / Full Restore / Full Restore / Full Restore
 
-Ursaluna Bloodmoon @ Chesto Berry
-Level: 64
+Weavile @ Focus Sash
+Ability: Pressure
+Level: 100
+Jolly Nature
+EVs: 252 Atk / 4 SpD / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Hammer Arm
-- Moonblast
-- Rock Tomb
-- Rest
+- Night Slash
+- Icicle Crash
+- Ice Shard
+- Brick Break
 
-Crobat @ Leftovers
-Level: 64
+Crobat @ Black Sludge
+Ability: Inner Focus
+Level: 100
+Jolly Nature
+EVs: 4 HP / 252 Atk / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Air Slash
-- Venoshock
-- Dark Pulse
-- Facade
+- Brave Bird
+- Cross Poison
+- U-turn
+- Roost
 
-Octillery @ Never Melt Ice
-Level: 64
+Magnezone @ Assault Vest
+Ability: Magnet Pull
+Level: 100
+Modest Nature
+EVs: 252 HP / 252 SpA / 4 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Surf
-- Ice Beam
-- Psybeam
-- Signal Beam
+- Thunderbolt
+- Flash Cannon
+- Volt Switch
+- Tri Attack
 
-Houndoom @ Charcoal
-Level: 64
+Gengar @ Choice Specs
+Ability: Cursed Body
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Fire Blast
-- Iron Tail
-- Crunch
-- Sunny Day
+- Shadow Ball
+- Sludge Bomb
+- Focus Blast
+- Thunderbolt
 
-Meganium @ Miracle Seed
-Level: 64
+Alakazam @ Life Orb
+Ability: Magic Guard
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Calm Mind
+- Psychic
+- Shadow Ball
+- Focus Blast
+
+Meganium @ Leftovers
+Ability: Leaf Guard
+Level: 100
+Bold Nature
+EVs: 252 HP / 252 Def / 4 SpD
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Leech Seed
+- Giga Drain
 - Synthesis
-- MoonBlast
-- Petal Blizzard
-- Body Slam
-
-Tyranitar @ Quick Claw
-Level: 64
-IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Crunch
-- Earthquake
-- Stone Edge
-- Fire Fang
+- Toxic
 
 === TRAINER_RIVAL_CHIKORITA_7_HNS ===
 Name: {B_RIVAL_NAME}
@@ -11340,57 +11358,75 @@ Pic: Silver Hns
 Gender: Male
 Music: Silver
 Double Battle: No
-AI: Basic Trainer
+AI: Smart Trainer / Prediction / HP Aware
 Mugshot: Dark Red
-Items: Full Restore / Full Restore
+Items: Full Restore / Full Restore / Full Restore / Full Restore
 
-Ursaluna Bloodmoon @ Chesto Berry
-Level: 64
+Weavile @ Focus Sash
+Ability: Pressure
+Level: 100
+Jolly Nature
+EVs: 252 Atk / 4 SpD / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Hammer Arm
-- Moonblast
-- Rock Tomb
-- Rest
+- Night Slash
+- Icicle Crash
+- Ice Shard
+- Brick Break
 
-Crobat @ Leftovers
-Level: 64
+Crobat @ Black Sludge
+Ability: Inner Focus
+Level: 100
+Jolly Nature
+EVs: 4 HP / 252 Atk / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Air Slash
-- Venoshock
-- Dark Pulse
-- Facade
+- Brave Bird
+- Cross Poison
+- U-turn
+- Roost
 
-Octillery @ Never Melt Ice
-Level: 64
+Magnezone @ Assault Vest
+Ability: Magnet Pull
+Level: 100
+Modest Nature
+EVs: 252 HP / 252 SpA / 4 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Surf
-- Ice Beam
-- Psybeam
-- Signal Beam
+- Thunderbolt
+- Flash Cannon
+- Volt Switch
+- Tri Attack
 
-Victreebel @ Scope Lens
-Level: 64
+Gengar @ Choice Specs
+Ability: Cursed Body
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Shadow Ball
 - Sludge Bomb
-- Razor Leaf
-- Sleep Powder
-- Growth
+- Focus Blast
+- Thunderbolt
 
-Typhlosion @ Charcoal
-Level: 64
+Alakazam @ Life Orb
+Ability: Magic Guard
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Fire Blast
-- Earthquake
-- Iron Tail
-- Thunder Punch
+- Calm Mind
+- Psychic
+- Shadow Ball
+- Focus Blast
 
-Tyranitar @ Quick Claw
-Level: 64
+Typhlosion @ Expert Belt
+Ability: Flash Fire
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Crunch
-- Earthquake
-- Stone Edge
-- Fire Fang
+- Eruption
+- Flamethrower
+- Focus Blast
+- Shadow Ball
 
 === TRAINER_RIVAL_CYNDAQUIL_7_HNS ===
 Name: {B_RIVAL_NAME}
@@ -11752,57 +11788,75 @@ Pic: Silver Hns
 Gender: Male
 Music: Silver
 Double Battle: No
-AI: Basic Trainer
+AI: Smart Trainer / Prediction / HP Aware
 Mugshot: Dark Red
-Items: Full Restore / Full Restore
+Items: Full Restore / Full Restore / Full Restore / Full Restore
 
-Ursaluna Bloodmoon @ Chesto Berry
-Level: 64
+Weavile @ Focus Sash
+Ability: Pressure
+Level: 100
+Jolly Nature
+EVs: 252 Atk / 4 SpD / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Hammer Arm
-- Moonblast
-- Rock Tomb
-- Rest
+- Night Slash
+- Icicle Crash
+- Ice Shard
+- Brick Break
 
-Crobat @ Leftovers
-Level: 64
+Crobat @ Black Sludge
+Ability: Inner Focus
+Level: 100
+Jolly Nature
+EVs: 4 HP / 252 Atk / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Air Slash
-- Venoshock
-- Dark Pulse
-- Facade
+- Brave Bird
+- Cross Poison
+- U-turn
+- Roost
 
-Victreebel @ Scope Lens
-Level: 64
+Magnezone @ Assault Vest
+Ability: Magnet Pull
+Level: 100
+Modest Nature
+EVs: 252 HP / 252 SpA / 4 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Flash Cannon
+- Volt Switch
+- Tri Attack
+
+Gengar @ Choice Specs
+Ability: Cursed Body
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Shadow Ball
 - Sludge Bomb
-- Razor Leaf
-- Sleep Powder
-- Growth
+- Focus Blast
+- Thunderbolt
 
-Houndoom @ Charcoal
-Level: 64
+Alakazam @ Life Orb
+Ability: Magic Guard
+Level: 100
+Timid Nature
+EVs: 4 HP / 252 SpA / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Fire Blast
-- Iron Tail
+- Calm Mind
+- Psychic
+- Shadow Ball
+- Focus Blast
+
+Feraligatr @ Lum Berry
+Ability: Sheer Force
+Level: 100
+Adamant Nature
+EVs: 4 HP / 252 Atk / 252 Spe
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Dragon Dance
+- Waterfall
+- Ice Punch
 - Crunch
-- Double Team
-
-Feraligatr @ Scope Lens
-Level: 64
-IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Ice Beam
-- Surf
-- Slash
-- Earthquake
-
-Tyranitar @ Quick Claw
-Level: 64
-IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Crunch
-- Earthquake
-- Stone Edge
-- Fire Fang
 
 === TRAINER_RIVAL_TOTODILE_7_HNS ===
 Name: {B_RIVAL_NAME}
