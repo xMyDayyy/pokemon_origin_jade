@@ -55,7 +55,7 @@ Common_Text_SilverRematchCall:
 	.string "…{PLAYER}? Ich bin's.\p"
 	.string "Ich habe weiter trainiert.\n"
 	.string "Kämpfst du noch einmal gegen mich?\p"
-	.string "Wenn du willst, ich warte auf dem\n"
+	.string "Wenn du willst, warte ich auf dem\n"
 	.string "Gipfel des Silberbergs.$"
 #else
 	.string "…{PLAYER}? It's me.\p"
@@ -71,7 +71,7 @@ Common_Text_StevenRematchCall:
 	.string "Hier ist Troy.\p"
 	.string "Mein Team ist wieder bereit.\n"
 	.string "Wollen wir noch einmal kämpfen?\p"
-	.string "Wenn du magst, ich warte in den\n"
+	.string "Wenn du magst, warte ich in den\n"
 	.string "Meteorfällen.$"
 #else
 	.string "Hello, {PLAYER}{KUN}!\n"
