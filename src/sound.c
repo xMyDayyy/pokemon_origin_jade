@@ -247,7 +247,7 @@ void PlayFanfareByFanfareNum(u8 fanfareNum)
     songNum = sFanfaresHnS[fanfareNum].songNum;
     sFanfareCounter = sFanfaresHnS[fanfareNum].duration;
     if (isGBSEnabled && fanfareNum < ARRAY_COUNT(sFanfaresGen1Kanto)
-     && sFanfaresGen1Kanto[fanfareNum].songNum != MUS_DUMMY && GetCurrentRegion() == REGION_KANTO)
+     && sFanfaresGen1Kanto[fanfareNum].songNum != MUS_DUMMY && IsGen1MusicArea())
     {
         songNum = sFanfaresGen1Kanto[fanfareNum].songNum;
         sFanfareCounter = sFanfaresGen1Kanto[fanfareNum].duration;

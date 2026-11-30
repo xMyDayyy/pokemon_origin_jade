@@ -839,7 +839,6 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 	song_gbs MUS_RG_MT_MOON, gbs_rb_dungeon3_Header, 0, 0
 	song_gbs MUS_RG_ROCKET_HIDEOUT, gbs_rb_dungeon1_Header, 0, 0
 	song_gbs MUS_RG_POKE_MANSION, gbs_rb_cinnabarmansion_Header, 0, 0
-	song_gbs MUS_RG_POKE_TOWER, gbs_rb_pokemontower_Header, 0, 0
 	song_gbs MUS_RG_SILPH, gbs_rb_silphco_Header, 0, 0
 	song_gbs MUS_RG_SS_ANNE, gbs_rb_ssanne_Header, 0, 0
 	song_gbs MUS_RG_GAME_CORNER, gbs_rb_gamecorner_Header, 0, 0
@@ -1237,6 +1236,7 @@ gGBSSongTableKanto::
 	song_gbs MUS_HG_SAFARI_ZONE_GATE, gbs_rb_safarizone_Header, 0, 0
 	song_gbs MUS_HG_VERMILION, gbs_rb_ssanne_Header, 0, 0
 	song_gbs MUS_HG_GOLDENROD, gbs_rb_cities1_Header, 0, 0
+	song_gbs MUS_RG_POKE_TOWER, gbs_rb_pokemontower_Header, 0, 0	@ also New Sinjoh (Hisui), which keeps the GBA track
 	song_gbs MUS_POKE_CENTER, gbs_rb_pokecenter_Header, 0, 0
 	song_gbs MUS_CREDITS, gbs_rb_credits_Header, 0, 0
 	song_gbs MUS_ENCOUNTER_MALE, gbs_rb_meetmaletrainer_Header, 0, 0

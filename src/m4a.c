@@ -116,7 +116,7 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
         int i;
         // Origin Jade: in Kanto the GB Player plays the Red/Blue music, also for the song
         // ids that Johto and Hoenn share (victory, surf, bike, encounter themes ...).
-        if (GetCurrentRegion() == REGION_KANTO)
+        if (IsGen1MusicArea())
         {
             for (i = 0; gGBSSongTableKanto[i].songID != 0xFFFFFFFF; i++)
             {
