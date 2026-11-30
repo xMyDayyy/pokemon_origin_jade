@@ -4,7 +4,7 @@
 // Regenerate: python3 tools/make_debug_states.py (check: --check).
 
 #define JOHTO_COMPLETE_JOHTO_STARTER 0  // VAR_JOHTO_STARTER_MON: 0 Chikorita, 1 Cyndaquil, 2 Totodile
-#define JOHTO_COMPLETE_MONEY 629536  // start money and every prize of both regions
+#define JOHTO_COMPLETE_MONEY 622636  // start money and every prize of both regions
 
 static const u16 sJohtoCompleteFlagsSet[] =
 {
@@ -79,7 +79,6 @@ static const u16 sJohtoCompleteFlagsSet[] =
     FLAG_GOT_TM_SNATCH,
     FLAG_GOT_TM_STEEL_WING,
     FLAG_GOT_TM_STONE_EDGE_FROM_ROBERT,
-    FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE,
     FLAG_GOT_TM_WILL_O_WISP_FROM_BENNY,
     FLAG_GOT_TM_X_SCISSOR_FROM_RICK,
     FLAG_GOT_TYROGUE,
@@ -674,7 +673,6 @@ static const u16 sJohtoCompleteTrainers[] =
     TRAINER_BEVERLY_HNS,
     TRAINER_BILL_HNS,
     TRAINER_BLAKE_HNS,
-    TRAINER_BLUE_HNS,
     TRAINER_BRAD_HNS,
     TRAINER_BRANDON_HNS,
     TRAINER_BRENT_HNS,
@@ -1181,7 +1179,6 @@ static const struct KantoCompleteItem sJohtoCompleteBag[] =
     { ITEM_TM88, 1 },
     { ITEM_TM89, 1 },
     { ITEM_TM90, 1 },
-    { ITEM_TM92, 1 },
     { ITEM_ULTRA_BALL, 12 },
     { ITEM_WACAN_BERRY, 1 },
     { ITEM_WATER_STONE, 1 },

@@ -163,6 +163,7 @@ CUT_LABELS_POST_TITLE = {
     "FuchsiaCity_Gym_EventScript_JanineRematch",
     "FuchsiaCity_Gym_EventScript_JanineRematchPostJohto",
     "FuchsiaCity_Gym_EventScript_JanineGiveTM",
+    # Blue's gym after the Hoenn title (final battle, TM Trick Room) is cut below.
     # TM Explosion for a Rage Candy Bar from Mahogany Town.
     "UndergroundPath_NorthSouthTunnel_EventScript_BaldingManCandyBar",
     # Rewards after the Kanto title or its rematch tier.
@@ -173,9 +174,6 @@ CUT_LABELS_POST_TITLE = {
     "ViridianForest_EventScript_RickGiveTMXScissor",
     "Route25_SeaCottage_EventScript_BillTryGiveBoxLink",
     "Route25_SeaCottage_EventScript_GrandpaAfterTitle",
-    "ViridianCity_Gym_EventScript_BlueLeader",
-    "ViridianCity_Gym_EventScript_BlueRematch",
-    "ViridianCity_Gym_EventScript_BlueRematchPostJohto",
     # Gym leader rematches after the Kanto title.
     "PewterCity_Gym_EventScript_BrockRematch",
     "PewterCity_Gym_EventScript_BrockRematchPostJohto",
@@ -217,7 +215,8 @@ CUT_LABELS_ALWAYS = {
     # in state B the scene runs after the warp into Oak's lab.
     "PalletTown_ProfessorOaksLab_EventScript_TroyScene",
     "PalletTown_ProfessorOaksLab_EventScript_Troy",
-    # Blue's final battle comes after the Hoenn title.
+    # Blue leads the Viridian Gym only after the Hoenn title (final battle).
+    "ViridianCity_Gym_EventScript_BlueLeader",
     "ViridianCity_Gym_EventScript_BlueFinal",
     # Silver on the Mt. Silver summit comes after the Hoenn title too.
     "MtSilver_SummitDay_EventScript_Silver",
