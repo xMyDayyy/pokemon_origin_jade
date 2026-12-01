@@ -4706,7 +4706,8 @@ bool16 HasAllJohotoMons(void)
         j = JohtoToNationalOrder(i + 1);
         k = NationalPokedexNumToSpecies(j);
 #if IS_HNS
-        // Origin Jade: Johto's Hoenn species (Azurill, Wynaut) are not needed.
+        // Origin Jade: Hoenn species in the Johto Pokedex are not needed (none since
+        // Azurill and Wynaut count to Johto: they hatch there, see region_rule_oj.c).
         if (GetSpeciesRegion(k) == REGION_HOENN)
             continue;
 #endif

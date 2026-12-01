@@ -12,14 +12,17 @@
 
 #if IS_HNS
 
-// National numbers above 386 that the build enables: region of their line.
-// tools/check_regions.py reads this table.
+// Region of a line where the national number gives another one: the babies of
+// Johto lines from Hoenn (they hatch in Johto) and the numbers above 386 that the
+// build enables. tools/check_regions.py reads this table.
 static const struct
 {
     u16 nationalNum;
     u8 region;
 } sLaterSpeciesRegions[] =
 {
+    { NATIONAL_DEX_AZURILL,     REGION_JOHTO },
+    { NATIONAL_DEX_WYNAUT,      REGION_JOHTO },
     { NATIONAL_DEX_BUDEW,       REGION_HOENN },
     { NATIONAL_DEX_ROSERADE,    REGION_HOENN },
     { NATIONAL_DEX_AMBIPOM,     REGION_JOHTO },
@@ -65,17 +68,17 @@ enum Region GetSpeciesRegion(u16 species)
 
     if (nationalNum == NATIONAL_DEX_NONE)
         return REGION_NONE;
+    for (i = 0; i < ARRAY_COUNT(sLaterSpeciesRegions); i++)
+    {
+        if (sLaterSpeciesRegions[i].nationalNum == nationalNum)
+            return sLaterSpeciesRegions[i].region;
+    }
     if (nationalNum <= NATIONAL_DEX_MEW)
         return REGION_KANTO;
     if (nationalNum <= NATIONAL_DEX_CELEBI)
         return REGION_JOHTO;
     if (nationalNum <= NATIONAL_DEX_DEOXYS)
         return REGION_HOENN;
-    for (i = 0; i < ARRAY_COUNT(sLaterSpeciesRegions); i++)
-    {
-        if (sLaterSpeciesRegions[i].nationalNum == nationalNum)
-            return sLaterSpeciesRegions[i].region;
-    }
     // Other lines of later generations: Hoenn, the last region.
     return REGION_HOENN;
 }

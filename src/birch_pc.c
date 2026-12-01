@@ -60,7 +60,8 @@ const u8 *GetPokedexRatingText(u32 count)
     {
         j = RegionalToNationalOrder(i + 1);
         k = NationalPokedexNumToSpecies(j);
-        // Origin Jade: Johto's Hoenn species (Azurill, Wynaut) are not needed.
+        // Origin Jade: Hoenn species in the Johto Pokedex are not needed (none since
+        // Azurill and Wynaut count to Johto: they hatch there, see region_rule_oj.c).
         if (GetSpeciesRegion(k) == REGION_HOENN)
         {
             if (GetSetPokedexFlag(j, FLAG_GET_CAUGHT))

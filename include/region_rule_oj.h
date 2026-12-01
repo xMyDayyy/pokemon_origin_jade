@@ -6,7 +6,8 @@
 // Region rule.
 
 // Region of a species: national numbers 1-151 Kanto, 152-251 Johto, 252-386 Hoenn;
-// babies and later evolutions count to their line's region (Kanto lines to Johto).
+// babies and later evolutions count to their line's region (Kanto lines to Johto,
+// Azurill and Wynaut to Johto).
 // REGION_NONE for SPECIES_NONE.
 enum Region GetSpeciesRegion(u16 species);
 // Kanto always; Johto from the first Johto map after the Kanto title (not the gatehouse
