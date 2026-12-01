@@ -1258,17 +1258,38 @@ static void GenerateStationContent(struct Pokenav_Radio *radio, u8 station)
 bool32 PokenavCallback_Init_Radio(void)
 {
     struct Pokenav_Radio *radio = AllocSubstruct(POKENAV_SUBSTRUCT_RADIO, sizeof(struct Pokenav_Radio));
+    u16 radioMusic = GetRadioStationMusic();
+    u16 dial = VarGet(VAR_RADIO_DIAL);
+    u32 dialPos = (dial & 0xFF) - 1;
+    u32 station = dial >> 8;
+
     if (!radio)
         return FALSE;
 
     radio->callback = HandleRadioInput;
     radio->tuningPos = RADIO_TUNING_MIN;
+    radio->tuneDelay = 0;
     radio->currentStation = RADIO_STATION_NONE;
     radio->numLines = 0;
     radio->currentLine = 0;
     radio->scrollTimer = 0;
     radio->needsScroll = FALSE;
-    radio->currentMusic = GetCurrLocationDefaultMusic();
+    radio->currentMusic = GetCurrentMapMusic();
+    // Origin Jade: with the radio on, the dial opens on the playing station
+    // (VAR_RADIO_DIAL), also where the station cannot be tuned in again. One step
+    // to either side turns the radio off.
+    if (radioMusic != 0 && (dial & 0xFF) != 0 && dialPos <= RADIO_TUNING_MAX
+     && station != RADIO_STATION_NONE && station < NUM_RADIO_STATIONS)
+    {
+        radio->tuningPos = dialPos;
+        radio->currentStation = station;
+        GenerateStationContent(radio, station);
+        if (radio->currentMusic != radioMusic)
+        {
+            PlayNewMapMusic(radioMusic);
+            radio->currentMusic = radioMusic;
+        }
+    }
     return TRUE;
 }
 
@@ -1284,24 +1305,25 @@ u32 GetRadioCallback(void)
     return radio->callback();
 }
 
+// Origin Jade: closing the radio on a station turns the radio on, it then plays on every
+// map until it is closed with the dial off a station ("- - - -"), which turns it off.
+// See Overworld_GetRadioMusic (overworld.c) for the music that still wins over it.
 void FreeRadioSubstruct1(void)
 {
     struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
-    // Origin Jade: radio music is kept in gRadioMapMusic (event_data.c).
-    if (radio->currentStation == RADIO_STATION_NONE)
+
+    if (radio->currentStation == RADIO_STATION_NONE || radio->currentMusic == 0)
     {
-        // The dial starts at 0 on every open: closing without turning it keeps the song
-        // (any turn of the dial has already stopped or replaced it).
-        if (gRadioMapMusic == 0 || GetCurrentMapMusic() != gRadioMapMusic)
-        {
-            gRadioMapMusic = 0;
-            PlayNewMapMusic(GetCurrLocationDefaultMusic());
-        }
+        VarSet(VAR_RADIO_MUSIC, 0);
+        VarSet(VAR_RADIO_DIAL, 0);
     }
     else
     {
-        gRadioMapMusic = GetCurrentMapMusic();
+        VarSet(VAR_RADIO_MUSIC, radio->currentMusic);
+        VarSet(VAR_RADIO_DIAL, (radio->currentStation << 8) | (radio->tuningPos + 1));
     }
+    // The map music returns where the radio is off or the map keeps its own music.
+    Overworld_PlaySpecialMapMusic();
     FreePokenavSubstruct(POKENAV_SUBSTRUCT_RADIO);
 }
 
@@ -1554,6 +1576,7 @@ static bool32 GetCurrentRadioLoopedTaskActive(void)
 static u32 LoopedTask_OpenRadio(s32 state)
 {
     struct Pokenav_RadioGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO_GFX);
+    struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
     switch (state)
     {
     case 0:
@@ -1585,7 +1608,7 @@ static u32 LoopedTask_OpenRadio(s32 state)
         }
         gfx->stationNameWindowId = AddWindow(&sStationNameWindowTemplate);
         PutWindowTilemap(gfx->stationNameWindowId);
-        PrintStationName(gfx, RADIO_STATION_NONE);
+        PrintStationName(gfx, radio->currentStation);
         gfx->radioTextWindowId = AddWindow(&sRadioTextWindowTemplate);
         LoadPalette(gStandardMenuPalette, BG_PLTT_ID(RADIO_TEXT_PALETTE), PLTT_SIZE_4BPP);
         LoadUserWindowBorderGfx(gfx->radioTextWindowId, RADIO_FRAME_BASE_TILE, BG_PLTT_ID(RADIO_FRAME_PALETTE));
@@ -1593,6 +1616,12 @@ static u32 LoopedTask_OpenRadio(s32 state)
         FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
         PutWindowTilemap(gfx->radioTextWindowId);
         CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_FULL);
+        // Origin Jade: the playing station's programme (PokenavCallback_Init_Radio).
+        if (radio->numLines > 0)
+        {
+            PrintRadioText(gfx, radio->lines[0]);
+            radio->needsScroll = TRUE;
+        }
         CopyBgTilemapBufferToVram(1);
         ShowBg(0);
         ShowBg(1);

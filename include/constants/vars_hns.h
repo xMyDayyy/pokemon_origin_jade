@@ -284,7 +284,7 @@
 #define VAR_TEMP_FRONTIER_TUTOR_ID         VAR_TEMP_E
 
 #define VAR_TEMP_TRANSFERRED_SPECIES  VAR_TEMP_1
-// Unused in Origin Jade, the radio song is kept in gRadioMapMusic (src/event_data.c).
+// Unused in Origin Jade, the radio song is kept in VAR_RADIO_MUSIC (vars_origin_jade.h).
 #define VAR_TEMP_RADIO_MUSIC          VAR_TEMP_F
 
 // VAR_TEMP_A used due to limited use elsewhere.

@@ -137,6 +137,7 @@ void Overworld_PlaySpecialMapMusic(void);
 void Overworld_SetSavedMusic(u16 songNum);
 void Overworld_ClearSavedMusic(void);
 void Overworld_ChangeMusicToDefault(void);
+u16 Overworld_GetRadioMusic(void);
 void Overworld_ChangeMusicTo(u16 newMusic);
 u8 GetMapMusicFadeoutSpeed(void);
 void TryFadeOutOldMapMusic(void);

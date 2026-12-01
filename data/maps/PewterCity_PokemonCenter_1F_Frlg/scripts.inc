@@ -26,7 +26,9 @@ PewterCity_PokemonCenter_1F_EventScript_Jigglypuff::
 	message PewterCity_PokemonCenter_1F_Text_Jigglypuff
 	waitmessage
 	delay 455
-	playbgm MUS_POKE_CENTER, 1
+	@ Origin Jade: back to the map music or the radio at once, not to the Hoenn center
+	@ song (fadedefaultbgm would wait forever on the BGM player paused by fadeoutbgm).
+	special Overworld_PlaySpecialMapMusic
 	release
 	end
 

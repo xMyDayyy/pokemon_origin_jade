@@ -49,7 +49,7 @@ extern u16 gSpecialVar_Facing;
 extern u16 gSpecialVar_MonBoxId;
 extern u16 gSpecialVar_MonBoxPos;
 extern u16 gSpecialVar_Unused_0x8014;
-extern u16 gRadioMapMusic;
+u16 GetRadioStationMusic(void);
 bool32 IsRadioMusicPlaying(u16 song);
 bool8 IsRadioPokeFlutePlaying(void);
 

@@ -1346,8 +1346,11 @@ void GetOnOffBike(u8 transitionFlags)
         SetPlayerAvatarTransitionFlags(transitionFlags);
         if (!gSaveblock3.challengeSettings.bikeMusic)
         {
+            // Origin Jade: a playing radio station stays on, the bike music only comes
+            // when the radio is turned off (Overworld_GetRadioMusic).
             Overworld_SetSavedMusic(IS_HNS ? MUS_HG_CYCLING : IS_FRLG ? MUS_RG_CYCLING : MUS_CYCLING);
-            Overworld_ChangeMusicTo(IS_HNS ? MUS_HG_CYCLING : IS_FRLG ? MUS_RG_CYCLING : MUS_CYCLING);
+            if (Overworld_GetRadioMusic() == 0)
+                Overworld_ChangeMusicTo(IS_HNS ? MUS_HG_CYCLING : IS_FRLG ? MUS_RG_CYCLING : MUS_CYCLING);
         }
     }
 }
