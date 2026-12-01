@@ -4610,13 +4610,9 @@ u16 GetKantoPokedexCount(u8 caseID)
     u16 count = 0;
     u16 i;
 
+    // The whole Kanto block, Mew (its last entry) included.
     for (i = 0; i < KANTO_DEX_COUNT - 1; i++)
     {
-#if IS_HNS
-        // Origin Jade: only the 151, not the babies and later evolutions.
-        if (KantoToNationalOrder(i + 1) > NATIONAL_DEX_MEW)
-            continue;
-#endif
         switch (caseID)
         {
         case FLAG_GET_SEEN:
@@ -4681,15 +4677,11 @@ bool16 HasAllKantoMons(void)
 {
     u32 i, j, k;
 
-    // -1 excludes Mew
+    // Kanto numbers 1 to KANTO_DEX_MEW: the whole block with its babies and later
+    // evolutions (Crobat...). Mew, its last entry, is skipped as mythical.
     for (i = 0; i < KANTO_DEX_COUNT - 1; i++)
     {
         j = KantoToNationalOrder(i + 1);
-#if IS_HNS
-        // Origin Jade: only the 151, not the babies and later evolutions.
-        if (j > NATIONAL_DEX_MEW)
-            continue;
-#endif
         k = NationalPokedexNumToSpecies(j);
         if (!(gSpeciesInfo[k].dexNotRequired || (gSpeciesInfo[k].isMythical && !gSpeciesInfo[k].dexForceRequired)) && !GetSetPokedexFlag(j, FLAG_GET_CAUGHT))
             return FALSE;
