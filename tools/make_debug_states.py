@@ -2030,14 +2030,16 @@ class Species:
         return self.info[s]["num"]
 
     def region(self, s):
+        # The table first, like GetSpeciesRegion (src/region_rule_oj.c): Azurill
+        # and Wynaut are Johto species although their numbers are in Hoenn.
         n = self.national[s]
+        if n in self.later:
+            return self.later[n]
         if n <= 151:
             return "Kanto"
         if n <= 251:
             return "Johto"
-        if n <= 386:
-            return "Hoenn"
-        return self.later.get(n, "Hoenn")
+        return "Hoenn"
 
     def canonical(self, s):
         """The base species of a species or form, by national number."""
