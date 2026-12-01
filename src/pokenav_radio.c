@@ -1319,7 +1319,13 @@ void FreeRadioSubstruct1(void)
     }
     else
     {
-        VarSet(VAR_RADIO_MUSIC, radio->currentMusic);
+        u16 music = radio->currentMusic;
+
+        // The jingle of the Oak's talk interlude is not the station's song, the
+        // programme goes on with its own music.
+        if (music == MUS_HG_RADIO_JINGLE && radio->currentStation != RADIO_STATION_LUCKY_CHANNEL)
+            music = sRadioStationMusic[radio->currentStation];
+        VarSet(VAR_RADIO_MUSIC, music);
         VarSet(VAR_RADIO_DIAL, (radio->currentStation << 8) | (radio->tuningPos + 1));
     }
     // The map music returns where the radio is off or the map keeps its own music.

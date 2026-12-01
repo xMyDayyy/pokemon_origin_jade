@@ -1242,22 +1242,25 @@ static bool16 IsInfiltratedSpaceCenter(struct WarpData *warp)
     return FALSE;
 }
 
-#define IS_MAP(mapGroupId, mapNumId) \
-    (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(mapGroupId) && gSaveBlock1Ptr->location.mapNum == MAP_NUM(mapNumId))
+// Origin Jade: compares the map in warp (the warp or connection destination), not the
+// player's current location, so the takeover music also starts when the player walks into
+// Goldenrod City over a map connection.
+#define IS_WARP_MAP(warp, map) \
+    ((warp)->mapGroup == MAP_GROUP(map) && (warp)->mapNum == MAP_NUM(map))
 
 static bool16 IsRocketTakeover(struct WarpData *warp)
 {
     // Inject Rocket Takeover override logic
     if (VarGet(VAR_MAHOGANY_TOWN_STATE) == 16)
     {
-        if (IS_MAP(MAP_GOLDENROD_CITY_HNS, MAP_GOLDENROD_CITY_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS, MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS, MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS))
+        if (IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS))
             return TRUE;
     }
     return FALSE;
@@ -1325,8 +1328,9 @@ u16 GetWarpDestinationMusic(void)
 // also after map changes, battles, menus, saving and loading, until the player turns the
 // dial off a station. Battles only interrupt it: Overworld_PlaySpecialMapMusic starts it
 // again on the way back to the field. Music still wins over the radio:
-//  - map music of gyms, the league, the Halls of Fame, the Pokemon Tower, legendary places
-//    and story states (IsRadioFreeMusic), and the Elite Four rooms (IsRadioFreeMap),
+//  - map music of gyms, the league, the Halls of Fame, the Pokemon Tower, legendary places,
+//    the Battle Pike, the Safari Zones and story states (IsRadioFreeMusic), and the Elite
+//    Four rooms (IsRadioFreeMap),
 //  - music a script plays (playbgm, fadenewbgm, trainer encounters, cutscenes) until the
 //    script returns to the default music (fadedefaultbgm) or the map changes,
 //  - music a script saved for the map (savebgm, playbgm with save), except the bike music.
@@ -1352,6 +1356,10 @@ static bool32 IsRadioFreeMusic(u16 music)
     case MUS_DP_SPEAR_PILLAR:
     case MUS_DP_HALL_OF_ORIGIN:
     case MUS_HG_BUG_CATCHING_CONTEST:
+    // Battle Pike and Safari Zones: their start menus have no PokeCom to turn the radio off.
+    case MUS_B_PIKE:
+    case MUS_SAFARI_ZONE:
+    case MUS_HG_SAFARI_ZONE:
         return TRUE;
     default:
         return FALSE;

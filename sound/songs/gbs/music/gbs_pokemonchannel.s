@@ -7,6 +7,7 @@ gbs_pokemonchannel_Ch1:
 	gbs_switch 0
 	tempo 128
 	volume 7, 7
+gbs_pokemonchannel_Ch1.mainloop:
 	vibrato 8, 3, 8
 	duty_cycle 1
 	stereo_panning FALSE, TRUE
@@ -72,10 +73,11 @@ gbs_pokemonchannel_Ch1:
 	rest 6
 	note D_, 2
 	rest 6
-	sound_ret
+	sound_loop 0, gbs_pokemonchannel_Ch1.mainloop
 
 gbs_pokemonchannel_Ch2:
 	gbs_switch 1
+gbs_pokemonchannel_Ch2.mainloop:
 	duty_cycle 1
 	vibrato 8, 3, 8
 	stereo_panning TRUE, TRUE
@@ -143,10 +145,11 @@ gbs_pokemonchannel_Ch2:
 	octave 3
 	note G_, 2
 	rest 6
-	sound_ret
+	sound_loop 0, gbs_pokemonchannel_Ch2.mainloop
 
 gbs_pokemonchannel_Ch3:
 	gbs_switch 2
+gbs_pokemonchannel_Ch3.mainloop:
 	vibrato 8, 3, 8
 	note_type 12, 2, 5
 	stereo_panning TRUE, FALSE
@@ -200,12 +203,13 @@ gbs_pokemonchannel_Ch3:
 	rest 3
 	note G_, 1
 	rest 3
-	sound_ret
+	sound_loop 0, gbs_pokemonchannel_Ch3.mainloop
 
 gbs_pokemonchannel_Ch4:
 	gbs_switch 3
 	toggle_noise 3
 	drum_speed 12
+gbs_pokemonchannel_Ch4.mainloop:
 gbs_pokemonchannel_Ch4.loop1:
 	drum_note 11, 3
 	drum_note 11, 1
@@ -231,7 +235,7 @@ gbs_pokemonchannel_Ch4.loop1:
 	drum_note 3, 4
 	drum_note 11, 4
 	drum_note 11, 4
-	sound_ret
+	sound_loop 0, gbs_pokemonchannel_Ch4.mainloop
 
 	.align 4
 	.global gbs_pokemonchannel_Header
