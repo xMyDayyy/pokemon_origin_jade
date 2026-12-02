@@ -694,6 +694,11 @@ void StartWallyTutorialBattle(void)
     gIsOldManTutorialBattle = FALSE;
     // Origin Jade: Ralts gets the scaled wild level.
     CreateMaleMon(&gEnemyParty[0], SPECIES_RALTS, IS_HNS ? ScaleWildMonLevel(5) : 5);
+    // Origin Jade: only Growl as in the original (no Hypnosis, Teleport, Future Sight).
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_GROWL, 0);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 1);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 2);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 3);
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_ReturnToFieldContinueScriptPlayMapMusic;
     gBattleTypeFlags = BATTLE_TYPE_CATCH_TUTORIAL;
