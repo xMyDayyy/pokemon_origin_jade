@@ -3572,6 +3572,7 @@ static bool32 UseBlueFlyDestIcon(u32 mapSecId)
 {
 #if IS_HNS
     // Origin Jade: every fly destination without a gym. Indigo Plateau counts as a gym.
+    // The Kanto map marks Route 4 and Route 10 by their Pokemon Center sections.
     switch (mapSecId)
     {
     case MAPSEC_CHERRYGROVE_CITY:
@@ -3581,8 +3582,10 @@ static bool32 UseBlueFlyDestIcon(u32 mapSecId)
     case MAPSEC_NEW_BARK_TOWN:
     case MAPSEC_PALLET_TOWN:
     case MAPSEC_ROUTE_10:
+    case MAPSEC_ROUTE_10_POKECENTER:
     case MAPSEC_ROUTE_26:
     case MAPSEC_ROUTE_4:
+    case MAPSEC_ROUTE_4_POKECENTER:
     case MAPSEC_SAFARI_ZONE_GATE:
         return TRUE;
     default:
