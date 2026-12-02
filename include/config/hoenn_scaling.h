@@ -29,7 +29,7 @@
 // per trainer and party slot.
 #define HOENN_SCALING_TRAINER_EVOLVE TRUE
 #define HOENN_SCALING_EVO_OTHER_LEVEL 36   // their level if the target species is not in that table
-#define HOENN_SCALING_EVO_SKIP_PERCENT 10  // chance per evolution step to stay at the current stage
+#define HOENN_SCALING_EVO_SKIP_PERCENT 0   // chance per evolution step to stay at the current stage
 #define HOENN_SCALING_EVO_SKIP_MAX_OVER 10 // no skip once the level is this far above the evolution level (0: always)
 
 #define HOENN_SCALING_MIN_LEVEL      5     // absolute lower bound
