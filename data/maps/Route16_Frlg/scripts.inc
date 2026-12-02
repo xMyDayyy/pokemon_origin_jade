@@ -47,7 +47,7 @@ Route16_EventScript_SnorlaxPokeFluteItem::
 	goto_if_eq VAR_RESULT, NO, Route16_EventScript_DontUsePokeFlute
 	call EventScript_AwakenSnorlax
 Route16_EventScript_SnorlaxBattle::
-	setwildbattle SPECIES_SNORLAX, 35
+	setwildbattle SPECIES_SNORLAX, 19
 	waitse
 	playmoncry SPECIES_SNORLAX, CRY_MODE_ENCOUNTER
 	delay 40
