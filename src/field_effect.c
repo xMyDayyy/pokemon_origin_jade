@@ -1279,10 +1279,10 @@ static void HallOfFameRecordEffect_WaitForSoundAndEnd(struct Task *task)
     if (gSprites[task->tBallSpriteId].sState > 6)
     {
         DestroySprite(&gSprites[task->tBallSpriteId]);
-        if (IS_FRLG || IS_HNS)
-            FieldEffectActiveListRemove(FLDEFF_HALL_OF_FAME_RECORD_FRLG);
-        else
-            FieldEffectActiveListRemove(FLDEFF_HALL_OF_FAME_RECORD);
+        // The Hoenn Hall of Fame starts this task as FLDEFF_HALL_OF_FAME_RECORD, Kanto and Johto
+        // as FLDEFF_HALL_OF_FAME_RECORD_FRLG. Clear both, removing an inactive id does nothing.
+        FieldEffectActiveListRemove(FLDEFF_HALL_OF_FAME_RECORD_FRLG);
+        FieldEffectActiveListRemove(FLDEFF_HALL_OF_FAME_RECORD);
         DestroyTask(FindTaskIdByFunc(Task_HallOfFameRecord));
     }
 }
