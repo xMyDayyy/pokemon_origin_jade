@@ -1286,7 +1286,7 @@ static const struct KantoCompleteMon sKantoCompleteMons[] =
     { SPECIES_PORYGON, 25 },
     { SPECIES_OMASTAR, 40 },
     { SPECIES_KABUTOPS, 40 },
-    { SPECIES_AERODACTYL, 40 },
+    { SPECIES_AERODACTYL, 30 },
     { SPECIES_ARTICUNO, 40 },
     { SPECIES_ZAPDOS, 40 },
     { SPECIES_MOLTRES, 40 },

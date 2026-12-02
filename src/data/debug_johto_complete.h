@@ -1302,7 +1302,7 @@ static const struct KantoCompleteMon sJohtoCompleteMons[] =
     { SPECIES_FLAREON, 21 },
     { SPECIES_OMASTAR, 40 },
     { SPECIES_KABUTOPS, 40 },
-    { SPECIES_AERODACTYL, 40 },
+    { SPECIES_AERODACTYL, 30 },
     { SPECIES_SNORLAX, 35 },
     { SPECIES_ARTICUNO, 40 },
     { SPECIES_ZAPDOS, 40 },
