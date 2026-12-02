@@ -3,7 +3,7 @@
 // Regenerate: python3 tools/make_debug_states.py (check: --check, shared state: --overlap).
 
 #define KANTO_COMPLETE_STARTER 2  // VAR_STARTER_MON: 0 Bulbasaur, 1 Squirtle, 2 Charmander
-#define KANTO_COMPLETE_MONEY 253788  // start money and every prize of the run
+#define KANTO_COMPLETE_MONEY 253676  // start money and every prize of the run
 
 struct KantoCompleteMon { u16 species; u8 level; };
 struct KantoCompleteVar { u16 var; u16 value; };
@@ -1280,9 +1280,9 @@ static const struct KantoCompleteMon sKantoCompleteMons[] =
     { SPECIES_TAUROS, 26 },
     { SPECIES_LAPRAS, 35 },
     { SPECIES_DITTO, 28 },
-    { SPECIES_VAPOREON, 27 },
-    { SPECIES_JOLTEON, 27 },
-    { SPECIES_FLAREON, 27 },
+    { SPECIES_VAPOREON, 21 },
+    { SPECIES_JOLTEON, 21 },
+    { SPECIES_FLAREON, 21 },
     { SPECIES_PORYGON, 25 },
     { SPECIES_OMASTAR, 40 },
     { SPECIES_KABUTOPS, 40 },

@@ -81,3 +81,100 @@ Common_Text_StevenRematchCall:
 	.string "If you like, I'll be waiting at\n"
 	.string "METEOR FALLS.$"
 #endif
+
+@ Origin Jade: the first win over Blue or Silver registers him in the PokeCom (the
+@ entry follows his flag, src/pokenav_match_call_data.c). Boss in VAR_0x8004.
+Common_EventScript_RegisterBoss::
+	special BufferBossName
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox Common_Text_RegisteredBoss, MSGBOX_DEFAULT
+	waitfanfare
+	closemessage
+	delay 30
+	return
+
+Common_Text_RegisteredBoss:
+#if GERMAN
+	.string "{STR_VAR_1} wurde im PokéCom\n"
+	.string "registriert.$"
+#else
+	.string "Registered {STR_VAR_1}\n"
+	.string "in the POKéGEAR.$"
+#endif
+
+@ Calls from the PokeCom after the first win (BufferBossMatchCallText): Ready while
+@ the rematch is open, Resting until the boss calls himself.
+Common_Text_BlueMatchCallReady::
+#if GERMAN
+	.string "Hey, {PLAYER}! Mein Team ist\n"
+	.string "wieder topfit.\p"
+	.string "Ich warte in der Arena von\n"
+	.string "Vertania City auf dich!$"
+#else
+	.string "Hey, {PLAYER}! My team's back in\n"
+	.string "top shape.\p"
+	.string "I'm waiting for you at the\n"
+	.string "VIRIDIAN GYM!$"
+#endif
+
+Common_Text_BlueMatchCallResting::
+#if GERMAN
+	.string "Hey, {PLAYER}! Mein Team braucht\n"
+	.string "noch ein bisschen Training.\p"
+	.string "Ich rufe dich an, wenn wir\n"
+	.string "bereit sind!$"
+#else
+	.string "Hey, {PLAYER}! My team still needs\n"
+	.string "a bit more training.\p"
+	.string "I'll call you when we're ready!$"
+#endif
+
+Common_Text_SilverMatchCallReady::
+#if GERMAN
+	.string "…{PLAYER}? Ich bin bereit.\p"
+	.string "Ich warte auf dem Gipfel des\n"
+	.string "Silberbergs. Komm, wenn du dich\l"
+	.string "traust.$"
+#else
+	.string "…{PLAYER}? I'm ready.\p"
+	.string "I'm waiting on the summit of\n"
+	.string "MT. SILVER. Come if you dare.$"
+#endif
+
+Common_Text_SilverMatchCallResting::
+#if GERMAN
+	.string "…Was willst du?\p"
+	.string "Ich trainiere noch. Ich melde mich,\n"
+	.string "wenn ich bereit bin.$"
+#else
+	.string "…What do you want?\p"
+	.string "I'm still training. I'll call you\n"
+	.string "when I'm ready.$"
+#endif
+
+Common_Text_StevenMatchCallReady::
+#if GERMAN
+	.string "Troy: Hallo, {PLAYER}{KUN}!\p"
+	.string "Mein Team ist bereit. Ich warte\n"
+	.string "in den Meteorfällen auf dich.$"
+#else
+	.string "STEVEN: Hello, {PLAYER}{KUN}!\p"
+	.string "My team is ready. I'll be waiting\n"
+	.string "for you at METEOR FALLS.$"
+#endif
+
+Common_Text_StevenMatchCallResting::
+#if GERMAN
+	.string "Troy: Hallo, {PLAYER}{KUN}!\p"
+	.string "Mein Team erholt sich noch von\n"
+	.string "unserem Kampf.\p"
+	.string "Ich rufe dich an, wenn wir\n"
+	.string "bereit sind.$"
+#else
+	.string "STEVEN: Hello, {PLAYER}{KUN}!\p"
+	.string "My team is still recovering from\n"
+	.string "our battle.\p"
+	.string "I'll call you once we're ready.$"
+#endif

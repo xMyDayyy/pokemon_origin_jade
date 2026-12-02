@@ -8,6 +8,7 @@
 #include "constants/characters.h"
 #include "constants/map_types.h"
 #include "constants/rtc.h"
+#include "event_scripts.h"
 
 // Origin Jade: after a win over Blue, Silver or Steven the boss rests. Three RTC day
 // changes later (two to three days) he calls on the PokeGear or PokeNav, then the
@@ -41,6 +42,35 @@ static void SetBossCounter(u32 boss, u32 value)
     u16 var = VarGet(VAR_BOSS_REMATCH) & ~(BOSS_COUNTER_MASK << shift);
 
     VarSet(VAR_BOSS_REMATCH, var | ((value & BOSS_COUNTER_MASK) << shift));
+}
+
+static EWRAM_DATA u8 sBossNames[BOSS_REMATCH_COUNT][PLAYER_NAME_LENGTH + 1] = {0};
+
+static const u8 sText_StevenName[] = _(DE_EN("Troy", "STEVEN"));
+
+// Blue's name as chosen in Kanto (like {RIVAL} on Kanto maps), Silver's as chosen in
+// Johto, Steven's fixed name. Older saves may hold garbage: dest always ends.
+static void CopyBossName(u8 *dest, u32 boss)
+{
+    switch (boss)
+    {
+    case BOSS_REMATCH_BLUE:
+        if (gSaveBlock3Ptr->rivalNameKanto[0] != EOS)
+            StringCopyN(dest, gSaveBlock3Ptr->rivalNameKanto, PLAYER_NAME_LENGTH);
+        else
+            StringCopy(dest, gText_ExpandedPlaceholder_Green);
+        break;
+    case BOSS_REMATCH_SILVER:
+        if (gSaveBlock2Ptr->rivalName[0] != EOS)
+            StringCopyN(dest, gSaveBlock2Ptr->rivalName, PLAYER_NAME_LENGTH);
+        else
+            StringCopy(dest, gText_ExpandedPlaceholder_Silver);
+        break;
+    default:
+        StringCopy(dest, sText_StevenName);
+        break;
+    }
+    dest[PLAYER_NAME_LENGTH] = EOS;
 }
 
 // Special (special or specialvar): id in VAR_0x8004.
@@ -103,28 +133,49 @@ bool32 ShouldDoBossRematchCall(void)
 
     SetBossCounter(boss, 0);
     gSpecialVar_0x8004 = boss;
-    switch (boss)
-    {
-    case BOSS_REMATCH_BLUE:
-        // Blue's name as chosen in Kanto, like {RIVAL} on Kanto maps.
-        if (gSaveBlock3Ptr->rivalNameKanto[0] != EOS)
-            StringCopyN(gStringVar1, gSaveBlock3Ptr->rivalNameKanto, PLAYER_NAME_LENGTH);
-        else
-            StringCopy(gStringVar1, gText_ExpandedPlaceholder_Green);
-        gStringVar1[PLAYER_NAME_LENGTH] = EOS;
-        break;
-    case BOSS_REMATCH_SILVER:
-        if (gSaveBlock2Ptr->rivalName[0] != EOS)
-            StringCopyN(gStringVar1, gSaveBlock2Ptr->rivalName, PLAYER_NAME_LENGTH);
-        else
-            StringCopy(gStringVar1, gText_ExpandedPlaceholder_Silver);
-        gStringVar1[PLAYER_NAME_LENGTH] = EOS;
-        break;
-    default:
-        gStringVar1[0] = EOS;
-        break;
-    }
+    CopyBossName(gStringVar1, boss);
     return TRUE;
+}
+
+// Special: name of the boss in VAR_0x8004 into STR_VAR_1 (Common_EventScript_RegisterBoss).
+void BufferBossName(void)
+{
+    CopyBossName(gStringVar1, gSpecialVar_0x8004);
+}
+
+// PokeCom list (src/pokenav_match_call_data.c): the name of Blue or Silver as the player
+// chose it. One buffer per boss, the list prints both entries at once.
+const u8 *GetBossMatchCallName(u32 boss)
+{
+    if (boss >= BOSS_REMATCH_COUNT)
+        boss = BOSS_REMATCH_STEVEN;
+    CopyBossName(sBossNames[boss], boss);
+    return sBossNames[boss];
+}
+
+// PokeCom call to the boss after the first win: whether he waits for the rematch now
+// or still trains until his own call.
+void BufferBossMatchCallText(u32 boss, u8 *dest)
+{
+    static const u8 *const sReadyTexts[BOSS_REMATCH_COUNT] =
+    {
+        [BOSS_REMATCH_BLUE]   = Common_Text_BlueMatchCallReady,
+        [BOSS_REMATCH_SILVER] = Common_Text_SilverMatchCallReady,
+        [BOSS_REMATCH_STEVEN] = Common_Text_StevenMatchCallReady,
+    };
+    static const u8 *const sRestingTexts[BOSS_REMATCH_COUNT] =
+    {
+        [BOSS_REMATCH_BLUE]   = Common_Text_BlueMatchCallResting,
+        [BOSS_REMATCH_SILVER] = Common_Text_SilverMatchCallResting,
+        [BOSS_REMATCH_STEVEN] = Common_Text_StevenMatchCallResting,
+    };
+
+    if (boss >= BOSS_REMATCH_COUNT)
+        boss = BOSS_REMATCH_STEVEN;
+    if (GetBossCounter(boss) == 0)
+        StringExpandPlaceholders(dest, sReadyTexts[boss]);
+    else
+        StringExpandPlaceholders(dest, sRestingTexts[boss]);
 }
 
 #else
@@ -133,5 +184,8 @@ bool16 IsBossRematchReady(void) { gSpecialVar_Result = TRUE; return TRUE; }
 void StartBossRematchCooldown(void) {}
 void UpdateBossRematchCooldowns(u16 days) {}
 bool32 ShouldDoBossRematchCall(void) { return FALSE; }
+void BufferBossName(void) { gStringVar1[0] = EOS; }
+const u8 *GetBossMatchCallName(u32 boss) { return gText_ExpandedPlaceholder_Empty; }
+void BufferBossMatchCallText(u32 boss, u8 *dest) { dest[0] = EOS; }
 
 #endif

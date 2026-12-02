@@ -220,7 +220,8 @@ CUT_LABELS_ALWAYS = {
     "ViridianCity_Gym_EventScript_BlueFinal",
     # Second spot of the hidden Macho Brace in Blue's layout (same flag as 2, 2).
     "ViridianCity_Gym_EventScript_MachoBraceBlue",
-    # Silver on the Mt. Silver summit comes after the Hoenn title too.
+    # Silver on the Mt. Silver summit (from the Johto title on) is an optional final
+    # boss with a rematch pause: the debug states leave him unbeaten.
     "MtSilver_SummitDay_EventScript_Silver",
     # Jirachi on Route 4 comes after the first trip to Hoenn.
     "Route4_EventScript_TryShowJirachi",
@@ -648,7 +649,7 @@ MANUAL_FLAGS_B = {
     "FLAG_HIDE_LAB_POLICEMAN": 1, "FLAG_HIDE_NEWBARKTOWN_LAB_AIDE": 0,
     "FLAG_HIDE_VIOLET_CITY_AIDE": 1, "FLAG_HIDE_VIOLET_CITY_KIMONO_GIRL": 1,
     "FLAG_RECEIVED_FIRST_BALLS": 1,
-    # Silver on the summit: the map shows him only after the Hoenn title.
+    # Silver waits on the summit from the Johto title on (unbeaten, see above).
     "FLAG_HIDE_MTSILVER_RED": 0,
     # Rocket Hideout done.
     "FLAG_HIDE_ROCKETHIDEOUT2_ARIANA_AND_GRUNT": 1, "FLAG_HIDE_ROCKETHIDEOUT2_LANCE_DRAGONITE": 1,

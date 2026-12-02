@@ -731,3 +731,4 @@ gSpecials::
 	def_special IsRadioPokeFlutePlaying
 	def_special IsBossRematchReady
 	def_special StartBossRematchCooldown
+	def_special BufferBossName

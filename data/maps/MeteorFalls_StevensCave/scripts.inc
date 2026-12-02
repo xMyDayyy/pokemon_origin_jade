@@ -22,7 +22,14 @@ MeteorFalls_StevensCave_EventScript_Steven::
 	setvar VAR_0x8004, BOSS_REMATCH_STEVEN
 	special StartBossRematchCooldown
 	msgbox MeteorFalls_StevensCave_Text_MyPredictionCameTrue, MSGBOX_DEFAULT
+	msgbox MeteorFalls_StevensCave_Text_StevenWillCall, MSGBOX_DEFAULT
 	setflag FLAG_DEFEATED_METEOR_FALLS_STEVEN
+	@ Steven is in the PokeCom since Hoenn's story, a save without him gets him now.
+	goto_if_set FLAG_REGISTERED_STEVEN_POKENAV, MeteorFalls_StevensCave_EventScript_StevenDone
+	setvar VAR_0x8004, BOSS_REMATCH_STEVEN
+	call Common_EventScript_RegisterBoss
+	setflag FLAG_REGISTERED_STEVEN_POKENAV
+MeteorFalls_StevensCave_EventScript_StevenDone::
 	release
 	end
 
@@ -151,6 +158,19 @@ MeteorFalls_StevensCave_Text_StevenAgainPostBattle:
 	.string "getting stronger.\p"
 	.string "My team and I will keep training.\n"
 	.string "I'll give you a call!$"
+#endif
+
+MeteorFalls_StevensCave_Text_StevenWillCall:
+#if GERMAN
+	.string "Troy: Mein Team braucht jetzt etwas\n"
+	.string "Ruhe.\p"
+	.string "Ich rufe dich an, wenn wir wieder\n"
+	.string "bereit sind. Dann kämpfen wir noch\l"
+	.string "einmal!$"
+#else
+	.string "STEVEN: My team needs some rest now.\p"
+	.string "I'll call you once we're ready again.\n"
+	.string "Then let's battle once more!$"
 #endif
 
 MeteorFalls_StevensCave_Text_StevenResting:

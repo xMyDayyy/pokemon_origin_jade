@@ -1,7 +1,6 @@
 MtSilver_SummitDay_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, MtSilver_SummitDay_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, MtSilver_SummitDay_OnFrame
-	map_script MAP_SCRIPT_ON_RESUME, MtSilver_SummitDay_OnResume
 	.byte 0
 
 MtSilver_SummitDay_OnFrame::
@@ -17,29 +16,9 @@ MtSilver_SummitDay_OnTransition:
 	setescapewarp MAP_MT_SILVER_OUTSIDE_HNS, 17, 8
 	call_if_set FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetNight
 	call_if_unset FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetDay
-	@ Origin Jade: Silver waits on the summit only after the Hoenn title, like Blue's
-	@ final battle. Mt. Silver itself still opens with the Johto title.
-	call_if_unset FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_HideSilver
-	call_if_set FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_ShowSilver
-	end
-
-@ A save made on the summit before the Hoenn title keeps its loaded objects.
-MtSilver_SummitDay_OnResume:
-	call_if_unset FLAG_IS_HOENN_CHAMPION, MtSilver_SummitDay_EventScript_RemoveSilver
-	end
-
-MtSilver_SummitDay_EventScript_HideSilver::
-	setflag FLAG_HIDE_MTSILVER_RED
-	return
-
-MtSilver_SummitDay_EventScript_ShowSilver::
+	@ Origin Jade: Silver waits on the summit as soon as it can be reached (Johto title).
 	clearflag FLAG_HIDE_MTSILVER_RED
-	return
-
-MtSilver_SummitDay_EventScript_RemoveSilver::
-	setflag FLAG_HIDE_MTSILVER_RED
-	removeobject LOCALID_MTSILVER_SILVER
-	return
+	end
 
 MtSilver_SummitDay_EventScript_SetNight::
 	setmaplayoutindex LAYOUT_MT_SILVER_SUMMIT_NIGHT_HNS
@@ -51,10 +30,12 @@ MtSilver_SummitDay_EventScript_SetDay::
 
 @ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
 @ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
+@ He is there from the Johto title on, a hard fight the player may lose at first.
+@ The first win registers him in the PokeCom (FLAG_DEFEATED_RED, sSilverMatchCallHeader).
 @ After every win he rests until his call (BOSS_REMATCH_SILVER, src/boss_rematch_oj.c),
 @ then he asks for a rematch. Every win ends on the summit, no Hall of
-@ Fame (it only follows the league titles). The win still sets FLAG_DEFEATED_RED, which
-@ nothing waits for any more. The other two slots count as a win too, test builds used them.
+@ Fame (it only follows the league titles). The other two slots count as a win too,
+@ test builds used them.
 MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
@@ -82,6 +63,11 @@ MtSilver_SummitDay_EventScript_SilverOnDefeat::
 	setvar VAR_0x8004, BOSS_REMATCH_SILVER
 	special StartBossRematchCooldown
 	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
+	goto_if_set FLAG_DEFEATED_RED, MtSilver_SummitDay_EventScript_SilverDone
+	msgbox MtSilver_SummitDay_Text_SilverGiveNumber, MSGBOX_DEFAULT
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	call Common_EventScript_RegisterBoss
+MtSilver_SummitDay_EventScript_SilverDone::
 	setflag FLAG_DEFEATED_RED
 	release
 	end
@@ -143,6 +129,17 @@ MtSilver_SummitDay_Text_SilverDeclined:
 #else
 	.string "…Humph. Fine.\n"
 	.string "I'll keep training.$"
+#endif
+
+MtSilver_SummitDay_Text_SilverGiveNumber:
+#if GERMAN
+	.string "…Hier, meine Nummer.\p"
+	.string "Wenn ich wieder bereit bin, rufe ich\n"
+	.string "dich an. Dann komm wieder hier hoch.$"
+#else
+	.string "…Here, take my number.\p"
+	.string "When I'm ready again, I'll call you.\n"
+	.string "Then come back up here.$"
 #endif
 
 MtSilver_SummitDay_Text_SilverBeaten:

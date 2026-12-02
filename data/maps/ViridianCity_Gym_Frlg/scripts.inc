@@ -47,9 +47,17 @@ ViridianCity_Gym_EventScript_BlueFinalBattle::
 	setvar VAR_0x8004, BOSS_REMATCH_BLUE
 	special StartBossRematchCooldown
 	msgbox ViridianCity_Gym_Text_BlueFinalPostBattle, MSGBOX_DEFAULT
-	goto_if_unset FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE, ViridianCity_Gym_EventScript_BlueGiveTM
+	goto_if_unset FLAG_GOT_TM_TRICK_ROOM_FROM_BLUE, ViridianCity_Gym_EventScript_BlueFirstWin
 	release
 	end
+
+@ Only the first win comes here without the TM: Blue gives his number (the PokeCom entry
+@ follows his trainer flag, sBlueMatchCallHeader) and then the TM.
+ViridianCity_Gym_EventScript_BlueFirstWin::
+	msgbox ViridianCity_Gym_Text_BlueGiveNumber, MSGBOX_DEFAULT
+	setvar VAR_0x8004, BOSS_REMATCH_BLUE
+	call Common_EventScript_RegisterBoss
+	goto ViridianCity_Gym_EventScript_BlueGiveTM
 
 @ The TM waits for the first win; a full bag gets it on the next talk.
 ViridianCity_Gym_EventScript_BlueTryGiveTM::
@@ -668,6 +676,15 @@ ViridianCity_Gym_Text_BlueFinalPostBattle:
 	.string "number one.\p"
 	.string "I need to get my team back in shape.\n"
 	.string "I'll call you when I'm ready!$"
+#endif
+
+ViridianCity_Gym_Text_BlueGiveNumber:
+#if GERMAN
+	.string "{RIVAL}: Hier, nimm meine Nummer.\n"
+	.string "So erreiche ich dich überall!$"
+#else
+	.string "{RIVAL}: Here, take my number.\n"
+	.string "That way I can reach you anywhere!$"
 #endif
 
 ViridianCity_Gym_Text_BlueResting:

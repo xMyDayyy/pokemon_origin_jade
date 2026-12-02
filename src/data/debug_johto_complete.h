@@ -4,7 +4,7 @@
 // Regenerate: python3 tools/make_debug_states.py (check: --check).
 
 #define JOHTO_COMPLETE_JOHTO_STARTER 0  // VAR_JOHTO_STARTER_MON: 0 Chikorita, 1 Cyndaquil, 2 Totodile
-#define JOHTO_COMPLETE_MONEY 622636  // start money and every prize of both regions
+#define JOHTO_COMPLETE_MONEY 622524  // start money and every prize of both regions
 
 static const u16 sJohtoCompleteFlagsSet[] =
 {
@@ -1297,9 +1297,9 @@ static const struct KantoCompleteMon sJohtoCompleteMons[] =
     { SPECIES_TAUROS, 26 },
     { SPECIES_LAPRAS, 35 },
     { SPECIES_DITTO, 28 },
-    { SPECIES_VAPOREON, 27 },
-    { SPECIES_JOLTEON, 27 },
-    { SPECIES_FLAREON, 27 },
+    { SPECIES_VAPOREON, 21 },
+    { SPECIES_JOLTEON, 21 },
+    { SPECIES_FLAREON, 21 },
     { SPECIES_OMASTAR, 40 },
     { SPECIES_KABUTOPS, 40 },
     { SPECIES_AERODACTYL, 40 },
@@ -1326,7 +1326,7 @@ static const struct KantoCompleteMon sJohtoCompleteMons[] =
     { SPECIES_JUMPLUFF, 27 },
     { SPECIES_SUNFLORA, 48 },
     { SPECIES_QUAGSIRE, 20 },
-    { SPECIES_UMBREON, 27 },
+    { SPECIES_UMBREON, 21 },
     { SPECIES_SLOWKING, 31 },
     { SPECIES_UNOWN, 43 },
     { SPECIES_WOBBUFFET, 43 },
@@ -1369,12 +1369,12 @@ static const struct KantoCompleteMon sJohtoCompleteMons[] =
     { SPECIES_MAGMORTAR, 32 },
     { SPECIES_TOGEKISS, 47 },
     { SPECIES_YANMEGA, 48 },
-    { SPECIES_LEAFEON, 27 },
-    { SPECIES_GLACEON, 27 },
+    { SPECIES_LEAFEON, 21 },
+    { SPECIES_GLACEON, 21 },
     { SPECIES_GLISCOR, 51 },
     { SPECIES_MAMOSWINE, 35 },
     { SPECIES_PORYGON_Z, 29 },
-    { SPECIES_SYLVEON, 27 },
+    { SPECIES_SYLVEON, 21 },
     { SPECIES_WYRDEER, 48 },
     { SPECIES_KLEAVOR, 28 },
     { SPECIES_URSALUNA, 32 },
