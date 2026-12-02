@@ -88,6 +88,8 @@ struct ScalingRules
     u8 fixedMinLevel;
     u8 evoOtherLevel;
     u8 evoSkipPercent;
+    // Skips only while the scaled level is below the lowest evolution level + this (0: always).
+    u8 evoSkipMaxOver;
     u8 minLevel;
     u8 maxLevel;
     u8 defaultFloor;
@@ -124,6 +126,7 @@ static const struct ScalingRules sHoennRules =
     .fixedMinLevel       = HOENN_SCALING_FIXED_MIN_LEVEL,
     .evoOtherLevel       = HOENN_SCALING_EVO_OTHER_LEVEL,
     .evoSkipPercent      = HOENN_SCALING_EVO_SKIP_PERCENT,
+    .evoSkipMaxOver      = HOENN_SCALING_EVO_SKIP_MAX_OVER,
     .minLevel            = HOENN_SCALING_MIN_LEVEL,
     .maxLevel            = HOENN_SCALING_MAX_LEVEL,
     .defaultFloor        = HOENN_SCALING_DEFAULT_FLOOR,
@@ -819,7 +822,8 @@ static u32 TrainerEvoHash(u16 trainerId, u8 partyIndex, u8 step)
 // Trainer Pokemon only: evolves up to two steps if the scaled level allows it.
 // Level evolutions at their level; stone, trade and level-0 (condition-only) ones
 // at GetTrainerEvoLevel.
-// Each step is skipped with evoSkipPercent, which also ends the evolution.
+// Each step is skipped with evoSkipPercent, which also ends the evolution, but not
+// once the scaled level is evoSkipMaxOver above the step's lowest evolution level.
 // Skips and branches come from TrainerEvoHash.
 // Call right after ScaleTrainerMonLevel or ScalePartnerMonLevel for the same Pokemon.
 // partyIndex: its index in the trainer's party data.
@@ -847,7 +851,7 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
     {
         const struct Evolution *evos = GetSpeciesEvolutions(species);
         u16 candidates[8];
-        u32 count = 0, hash;
+        u32 count = 0, hash, minThreshold = 0xFF;
 
         if (evos == NULL)
             break;
@@ -875,6 +879,8 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
             }
             if (scaledLevel < threshold)
                 continue;
+            if (threshold < minThreshold)
+                minThreshold = threshold;
             // Each target once (Eevee: 12 evolutions into 8 species).
             for (j = 0; j < count; j++)
             {
@@ -887,7 +893,8 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
         if (count == 0)
             break;
         hash = TrainerEvoHash(trainerId, partyIndex, step);
-        if ((hash & 0xFFFF) % 100 < rules->evoSkipPercent)
+        if ((hash & 0xFFFF) % 100 < rules->evoSkipPercent
+         && (rules->evoSkipMaxOver == 0 || scaledLevel < minThreshold + rules->evoSkipMaxOver))
             break;
         species = candidates[(hash >> 16) % count];
     }
