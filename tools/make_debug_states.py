@@ -642,8 +642,8 @@ MANUAL_FLAGS_B = {
     # One-time encounters caught (the maps set these on every visit as well).
     "FLAG_HIDE_HO_OH": 1, "FLAG_HIDE_LUGIA": 1, "FLAG_HIDE_LAKE_OF_RAGE_GYARADOS": 1, "FLAG_HIDE_MEWTWO": 1,
     "FLAG_HIDE_UNION_CAVE_LAPRAS": 1,
-    # Silver waits in Johto's league center after the title.
-    "FLAG_HIDE_INDIGO_PLATEAU_SILVER": 0,
+    # Silver left Johto's league center after his last battle there.
+    "FLAG_HIDE_INDIGO_PLATEAU_SILVER": 1,
     # Lake of Rage and Mahogany done.
     "FLAG_HIDE_LAKE_OF_RAGE_LANCE": 1, "FLAG_HIDE_MAHOGANY_TOWN_SHOP_NPCS": 1,
     "FLAG_HIDE_LAB_POLICEMAN": 1, "FLAG_HIDE_NEWBARKTOWN_LAB_AIDE": 0,
