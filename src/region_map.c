@@ -107,6 +107,7 @@ static void RegionMap_SetBG2XAndBG2Y(s16 x, s16 y);
 static void InitMapBasedOnPlayerLocation(void);
 static void RegionMap_InitializeStateBasedOnSSTidalLocation(void);
 static u8 GetMapsecType(mapsec_u16_t mapSecId);
+static u8 GetMapsecTypeAtCursor(mapsec_u16_t mapSecId);
 static mapsec_u16_t CorrectSpecialMapSecId_Internal(mapsec_u16_t mapSecId);
 static mapsec_u16_t GetTerraOrMarineCaveMapSecId(void);
 static void GetMarineCaveCoords(u16 *x, u16 *y);
@@ -1678,7 +1679,7 @@ bool8 LoadRegionMapGfx(void)
         sRegionMap->playerIconSpritePosX = sRegionMap->cursorPosX;
         sRegionMap->playerIconSpritePosY = sRegionMap->cursorPosY;
         sRegionMap->mapSecId = CorrectSpecialMapSecId_Internal(sRegionMap->mapSecId);
-        sRegionMap->mapSecType = GetMapsecType(sRegionMap->mapSecId);
+        sRegionMap->mapSecType = GetMapsecTypeAtCursor(sRegionMap->mapSecId);
         GetMapName(sRegionMap->mapSecName, sRegionMap->mapSecId, MAP_NAME_LENGTH);
         break;
     case 6:
@@ -1842,7 +1843,7 @@ static u8 MoveRegionMapCursor_Full(void)
     }
 
     mapSecId = GetMapSecIdAt(sRegionMap->cursorPosX, sRegionMap->cursorPosY);
-    sRegionMap->mapSecType = GetMapsecType(mapSecId);
+    sRegionMap->mapSecType = GetMapsecTypeAtCursor(mapSecId);
     if (mapSecId != sRegionMap->mapSecId)
     {
         sRegionMap->mapSecId = mapSecId;
@@ -1919,7 +1920,7 @@ static u8 MoveRegionMapCursor_Zoomed(void)
             sRegionMap->zoomedCursorPosX = x;
             sRegionMap->zoomedCursorPosY = y;
             mapSecId = GetMapSecIdAt(x, y);
-            sRegionMap->mapSecType = GetMapsecType(mapSecId);
+            sRegionMap->mapSecType = GetMapsecTypeAtCursor(mapSecId);
             if (mapSecId != sRegionMap->mapSecId)
             {
                 sRegionMap->mapSecId = mapSecId;
@@ -2186,7 +2187,7 @@ static u8 SwitchViewInputCallback(void)
             TryCreateRedOutlineFlyDestIcons();
         }
         sRegionMap->mapSecId = CorrectSpecialMapSecId_Internal(GetMapSecIdAt(sRegionMap->cursorPosX, sRegionMap->cursorPosY));
-        sRegionMap->mapSecType = GetMapsecType(sRegionMap->mapSecId);
+        sRegionMap->mapSecType = GetMapsecTypeAtCursor(sRegionMap->mapSecId);
         GetMapName(sRegionMap->mapSecName, sRegionMap->mapSecId, MAP_NAME_LENGTH);
         GetPositionOfCursorWithinMapSec();
         sRegionMap->inputCallback = ProcessRegionMapInput_Full;
@@ -3562,6 +3563,47 @@ static const struct FlyLocation sFlyLocations[] =
 };
 
 
+// Cursor tiles covered by the fly icon of sFlyLocations[i]: the top left tile of
+// its section, two tiles for a section two tiles wide or high.
+static void GetFlyDestIconTiles(u32 i, u16 *x, u16 *y, u16 *width, u16 *height)
+{
+    u16 secWidth;
+    u16 secHeight;
+
+    GetMapSecDimensions(sFlyLocations[i].mapsec, x, y, &secWidth, &secHeight);
+    *x += MAPCURSOR_X_MIN;
+    *y += MAPCURSOR_Y_MIN;
+    *width = (secWidth == 2) ? 2 : 1;
+    *height = (secWidth != 2 && secHeight == 2) ? 2 : 1;
+}
+
+// A section with a fly icon on the shown map is only a fly target on the icon
+// itself, so a long route such as Route 26 does not fly from every tile.
+static u8 GetMapsecTypeAtCursor(mapsec_u16_t mapSecId)
+{
+    enum RegionMapType regionMapType = GetViewedRegionMapType();
+    u8 type = GetMapsecType(mapSecId);
+    u16 cursorX = sRegionMap->zoomed ? sRegionMap->zoomedCursorPosX : sRegionMap->cursorPosX;
+    u16 cursorY = sRegionMap->zoomed ? sRegionMap->zoomedCursorPosY : sRegionMap->cursorPosY;
+    u16 x, y, width, height;
+    u32 i;
+
+    if (type != MAPSECTYPE_CITY_CANFLY)
+        return type;
+
+    for (i = 0; i < ARRAY_COUNT(sFlyLocations); i++)
+    {
+        if (sFlyLocations[i].regionMapType != regionMapType || sFlyLocations[i].mapsec != mapSecId)
+            continue;
+
+        GetFlyDestIconTiles(i, &x, &y, &width, &height);
+        if (cursorX >= x && cursorX < x + width && cursorY >= y && cursorY < y + height)
+            return type;
+        return MAPSECTYPE_ROUTE;
+    }
+    return type;
+}
+
 // Sprite data for SpriteCB_FlyDestIcon
 #define sIconMapSec   data[0]
 #define sFlickerTimer data[1]
@@ -3614,9 +3656,9 @@ static void CreateFlyDestIcons(void)
         if (sFlyLocations[i].regionMapType != regionMapType)
             continue;
 
-        GetMapSecDimensions(sFlyLocations[i].mapsec, &x, &y, &width, &height);
-        x = (x + MAPCURSOR_X_MIN) * 8 + 4;
-        y = (y + MAPCURSOR_Y_MIN) * 8 + 4;
+        GetFlyDestIconTiles(i, &x, &y, &width, &height);
+        x = x * 8 + 4;
+        y = y * 8 + 4;
 
         if (width == 2)
             shape = SPRITE_SHAPE(16x8);
