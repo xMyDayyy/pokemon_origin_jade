@@ -16,6 +16,8 @@ MtSilver_SummitDay_OnTransition:
 	setescapewarp MAP_MT_SILVER_OUTSIDE_HNS, 17, 8
 	call_if_set FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetNight
 	call_if_unset FLAG_DAY_POKEMON, MtSilver_SummitDay_EventScript_SetDay
+	@ Origin Jade: Silver waits on the summit as soon as it can be reached (Johto title).
+	clearflag FLAG_HIDE_MTSILVER_RED
 	end
 
 MtSilver_SummitDay_EventScript_SetNight::
@@ -26,58 +28,139 @@ MtSilver_SummitDay_EventScript_SetDay::
 	setmaplayoutindex LAYOUT_MT_SILVER_SUMMIT_DAY_HNS
 	return
 
-MtSilver_SummitDay_EventScript_Red::
+@ Origin Jade: Silver waits on the summit instead of Red, all six at level 100.
+@ One fixed team for every starter in TRAINER_RIVAL_CHIKORITA_6_HNS (unused HnS slot).
+@ He is there from the Johto title on, a hard fight the player may lose at first.
+@ The first win registers him in the PokeCom (FLAG_DEFEATED_RED, sSilverMatchCallHeader).
+@ After every win he rests until his call (BOSS_REMATCH_SILVER, src/boss_rematch_oj.c),
+@ then he asks for a rematch. Every win ends on the summit, no Hall of
+@ Fame (it only follows the league titles). The other two slots count as a win too,
+@ test builds used them.
+MtSilver_SummitDay_EventScript_Silver::
 	lock
 	faceplayer
-	msgbox MtSilver_SummitDay_Text_Red, MSGBOX_DEFAULT
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	specialvar VAR_RESULT, IsBossRematchReady
+	goto_if_eq VAR_RESULT, FALSE, MtSilver_SummitDay_EventScript_SilverResting
+	goto_if_defeated TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
+	goto_if_defeated TRAINER_RIVAL_CYNDAQUIL_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
+	goto_if_defeated TRAINER_RIVAL_TOTODILE_6_HNS, MtSilver_SummitDay_EventScript_SilverAgain
+	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
+	msgbox MtSilver_SummitDay_Text_SilverIntro, MSGBOX_DEFAULT
 	closemessage
-	goto_if_unset FLAG_IS_KANTO_CHAMPION, MtSilver_SummitDay_EventScript_RedStandard
-	@ Origin Jade: Sinjoh is locked, the post-OBC team comes with the Johto title.
-	goto_if_set FLAG_IS_JOHTO_CHAMPION, MtSilver_SummitDay_EventScript_RedPostOBC
-
-MtSilver_SummitDay_EventScript_RedStandard::
-	trainerbattle_no_intro TRAINER_RED_HNS, MtSilver_SummitDay_Text_RedBeaten
-	goto MtSilver_SummitDay_EventScript_RedOnDefeat
-
-MtSilver_SummitDay_EventScript_RedPostOBC::
-	trainerbattle_no_intro TRAINER_RED_POSTOBC_HNS, MtSilver_SummitDay_Text_RedBeaten
-	goto MtSilver_SummitDay_EventScript_RedOnDefeat
-
-MtSilver_SummitDay_EventScript_RedOnDefeat::
-	playse SE_M_BLIZZARD
-	@ Origin Jade: after Red the player wakes up in their room in Pallet Town, without credits,
-	@ as after every Johto title.
-	setrespawn HEAL_LOCATION_PALLET_TOWN_PLAYERS_ROOM
-	msgbox MtSilver_SummitDay_Text_Red, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
 	special GivePartyMonLandRibbon
+	goto MtSilver_SummitDay_EventScript_SilverOnDefeat
+
+@ Rematch: same team.
+MtSilver_SummitDay_EventScript_SilverAgain::
+	playbgm MUS_HG_ENCOUNTER_RIVAL, FALSE
+	msgbox MtSilver_SummitDay_Text_SilverAgain, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, MtSilver_SummitDay_EventScript_SilverDeclined
 	closemessage
-	fadescreenswapbuffers FADE_TO_BLACK
-	setflag FLAG_HIDE_MTSILVER_RED
-	removeobject LOCALID_MTSILVER_RED
-	fadescreenswapbuffers FADE_FROM_BLACK
-	delay 180
-	fadescreenspeed FADE_TO_BLACK, 24
+	trainerbattle_no_intro TRAINER_RIVAL_CHIKORITA_6_HNS, MtSilver_SummitDay_Text_SilverBeaten
+MtSilver_SummitDay_EventScript_SilverOnDefeat::
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	special StartBossRematchCooldown
+	msgbox MtSilver_SummitDay_Text_SilverAfter, MSGBOX_DEFAULT
+	goto_if_set FLAG_DEFEATED_RED, MtSilver_SummitDay_EventScript_SilverDone
+	msgbox MtSilver_SummitDay_Text_SilverGiveNumber, MSGBOX_DEFAULT
+	setvar VAR_0x8004, BOSS_REMATCH_SILVER
+	call Common_EventScript_RegisterBoss
+MtSilver_SummitDay_EventScript_SilverDone::
 	setflag FLAG_DEFEATED_RED
-	clearflag FLAG_HIDE_MTSILVER_RED
-	special GameClearNoCredits
-	waitstate
-	releaseall
+	release
 	end
 
-MtSilver_SummitDay_Text_Red:
+MtSilver_SummitDay_EventScript_SilverResting::
+	msgbox MtSilver_SummitDay_Text_SilverResting, MSGBOX_DEFAULT
+	release
+	end
+
+MtSilver_SummitDay_EventScript_SilverDeclined::
+	msgbox MtSilver_SummitDay_Text_SilverDeclined, MSGBOX_DEFAULT
+	fadedefaultbgm
+	release
+	end
+
+MtSilver_SummitDay_Text_SilverIntro:
 #if GERMAN
-	.string "…………………………\n"
-	.string "…………………………$"
+	.string "…Du bist also gekommen, {PLAYER}.\p"
+	.string "Hier oben habe ich trainiert, wo nur\n"
+	.string "die Stärksten bestehen.\p"
+	.string "Meine Pokémon und ich halten nichts\n"
+	.string "mehr zurück.\p"
+	.string "Das ist unser letzter Kampf!$"
 #else
-	.string ".........................\n"
-	.string ".........................$"
+	.string "…So you came, {PLAYER}.\p"
+	.string "I've been training up here, where\n"
+	.string "only the strongest can last.\p"
+	.string "My POKéMON and I aren't holding\n"
+	.string "anything back.\p"
+	.string "This is our final battle!$"
 #endif
 
-MtSilver_SummitDay_Text_RedBeaten:
+MtSilver_SummitDay_Text_SilverAgain:
 #if GERMAN
-	.string "…!$"
+	.string "…Du bist wieder da, {PLAYER}.\p"
+	.string "Ich habe weiter trainiert.\n"
+	.string "Kämpfst du noch einmal gegen mich?$"
 #else
-	.string "...!$"
+	.string "…You came back, {PLAYER}.\p"
+	.string "I've kept on training.\n"
+	.string "Will you battle me again?$"
 #endif
 
+MtSilver_SummitDay_Text_SilverResting:
+#if GERMAN
+	.string "…Ich bin noch nicht so weit.\p"
+	.string "Lass mich trainieren. Ich melde\n"
+	.string "mich, wenn ich bereit bin.$"
+#else
+	.string "…I'm not ready yet.\p"
+	.string "Let me train. I'll call you when\n"
+	.string "I'm ready.$"
+#endif
 
+MtSilver_SummitDay_Text_SilverDeclined:
+#if GERMAN
+	.string "…Pah. Dann eben nicht.\n"
+	.string "Ich trainiere weiter.$"
+#else
+	.string "…Humph. Fine.\n"
+	.string "I'll keep training.$"
+#endif
+
+MtSilver_SummitDay_Text_SilverGiveNumber:
+#if GERMAN
+	.string "…Hier, meine Nummer.\p"
+	.string "Wenn ich wieder bereit bin, rufe ich\n"
+	.string "dich an. Dann komm wieder hier hoch.$"
+#else
+	.string "…Here, take my number.\p"
+	.string "When I'm ready again, I'll call you.\n"
+	.string "Then come back up here.$"
+#endif
+
+MtSilver_SummitDay_Text_SilverBeaten:
+#if GERMAN
+	.string "…Hmpf.\n"
+	.string "Du bist wirklich stark.$"
+#else
+	.string "…Humph.\n"
+	.string "You really are strong.$"
+#endif
+
+MtSilver_SummitDay_Text_SilverAfter:
+#if GERMAN
+	.string "…Ich habe gelernt, meinen Pokémon\n"
+	.string "zu vertrauen.\p"
+	.string "Und trotzdem verliere ich gegen dich.\p"
+	.string "Aber eines Tages besiege ich dich.\n"
+	.string "Das schwöre ich!$"
+#else
+	.string "…I learned to trust my POKéMON.\p"
+	.string "And I still lose to you.\p"
+	.string "But one day, I'll beat you.\n"
+	.string "I swear it!$"
+#endif

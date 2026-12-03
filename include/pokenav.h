@@ -225,6 +225,8 @@ enum
     MC_HEADER_GLACIA,
     MC_HEADER_DRAKE,
     MC_HEADER_WALLACE,
+    MC_HEADER_BLUE,     // Origin Jade: final bosses after their first win
+    MC_HEADER_SILVER,
     MC_HEADER_COUNT
 };
 #else

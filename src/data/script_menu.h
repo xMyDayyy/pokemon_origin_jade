@@ -1280,45 +1280,6 @@ const u8 sText_NoThanks[] = _("Nein, danke");
 const u8 sText_NoThanks[] = _("NO THANKS");
 #endif
 
-static const struct MenuAction sMultichoiceList_GameCornerPokemonPrizes[] = {
-#if defined(FIRERED)
-#if GERMAN
-    { COMPOUND_STRING("Abra{CLEAR_TO 0x4B}{FONT_SMALL}180 Münzen") },
-    { COMPOUND_STRING("Piepi{CLEAR_TO 0x4B}{FONT_SMALL}500 Münzen") },
-    { COMPOUND_STRING("Dratini{CLEAR_TO 0x4B}{FONT_SMALL}2.800 Münzen") },
-    { COMPOUND_STRING("Sichlor{CLEAR_TO 0x4B}{FONT_SMALL}5.500 Münzen") },
-    { COMPOUND_STRING("Porygon{CLEAR_TO 0x4B}{FONT_SMALL}9.999 Münzen") },
-#else
-    { COMPOUND_STRING("ABRA{CLEAR_TO 0x55}{FONT_SMALL} 180 COINS") },
-    { COMPOUND_STRING("CLEFAIRY{CLEAR_TO 0x55}{FONT_SMALL} 500 COINS") },
-    { COMPOUND_STRING("DRATINI{CLEAR_TO 0x4B}{FONT_SMALL} 2,800 COINS") },
-    { COMPOUND_STRING("SCYTHER{CLEAR_TO 0x4B}{FONT_SMALL} 5,500 COINS") },
-    { COMPOUND_STRING("PORYGON{CLEAR_TO 0x4B}{FONT_SMALL} 9,999 COINS") },
-#endif
-#else
-#if GERMAN
-    { COMPOUND_STRING("Abra{CLEAR_TO 0x4B}{FONT_SMALL} 180") },
-    { COMPOUND_STRING("Piepi{CLEAR_TO 0x4B}{FONT_SMALL} 500") },
-    { COMPOUND_STRING("Dratini{CLEAR_TO 0x4B}{FONT_SMALL} 2.800") },
-    { COMPOUND_STRING("Sichlor{CLEAR_TO 0x4B}{FONT_SMALL} 5.500") },
-    { COMPOUND_STRING("Porygon{CLEAR_TO 0x4B}{FONT_SMALL} 9.999") },
-    { COMPOUND_STRING("Porenta{CLEAR_TO 0x4B}{FONT_SMALL} 1.500") },
-    { COMPOUND_STRING("Schlurp{CLEAR_TO 0x4B}{FONT_SMALL} 1.800") },
-    { COMPOUND_STRING("Pantimos{CLEAR_TO 0x4B}{FONT_SMALL} 2.000") },
-#else
-    { COMPOUND_STRING("ABRA{CLEAR_TO 0x4B}{FONT_SMALL} 180") },
-    { COMPOUND_STRING("CLEFAIRY{CLEAR_TO 0x4B}{FONT_SMALL} 500") },
-    { COMPOUND_STRING("DRATINI{CLEAR_TO 0x4B}{FONT_SMALL} 2,800") },
-    { COMPOUND_STRING("SCYTHER{CLEAR_TO 0x4B}{FONT_SMALL} 5,500") },
-    { COMPOUND_STRING("PORYGON{CLEAR_TO 0x4B}{FONT_SMALL} 9,999") },
-    { COMPOUND_STRING("FARFETCH'D{CLEAR_TO 0x4B}{FONT_SMALL} 1,500") },
-    { COMPOUND_STRING("LICKITUNG{CLEAR_TO 0x4B}{FONT_SMALL} 1,800") },
-    { COMPOUND_STRING("MR. MIME{CLEAR_TO 0x4B}{FONT_SMALL} 2,000") },
-#endif
-#endif
-    { sText_NoThanks }
-};
-
 static const struct MenuAction sMultichoiceList_GameCornerTMPrizes[] = {
 #if GERMAN
     { COMPOUND_STRING("TM13{CLEAR_TO 0x48}{FONT_SMALL}4.000 Münzen") },
@@ -1841,7 +1802,6 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_SEAGALLOP_V13]              = MULTICHOICE(sMultichoiceList_SeagallopV13),
     [MULTI_SEAGALLOP_V12]              = MULTICHOICE(sMultichoiceList_SeagallopV12),
     [MULTI_SEAGALLOP_VERMILION]        = MULTICHOICE(sMultichoiceList_SeagallopVermilion),
-    [MULTI_GAME_CORNER_POKEMON_PRIZES] = MULTICHOICE(sMultichoiceList_GameCornerPokemonPrizes),
     [MULTI_GAME_CORNER_TMPRIZES]           = MULTICHOICE(sMultichoiceList_GameCornerTMPrizes),
     [MULTI_GAME_CORNER_BATTLE_ITEM_PRIZES] = MULTICHOICE(sMultichoiceList_GameCornerBattleItemPrizes),
     [MULTI_DEPT_STORE_ELEVATOR]            = MULTICHOICE(sMultichoiceList_DeptStoreElevator),

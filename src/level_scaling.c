@@ -88,6 +88,8 @@ struct ScalingRules
     u8 fixedMinLevel;
     u8 evoOtherLevel;
     u8 evoSkipPercent;
+    // Skips only while the scaled level is below the lowest evolution level + this (0: always).
+    u8 evoSkipMaxOver;
     u8 minLevel;
     u8 maxLevel;
     u8 defaultFloor;
@@ -124,6 +126,7 @@ static const struct ScalingRules sHoennRules =
     .fixedMinLevel       = HOENN_SCALING_FIXED_MIN_LEVEL,
     .evoOtherLevel       = HOENN_SCALING_EVO_OTHER_LEVEL,
     .evoSkipPercent      = HOENN_SCALING_EVO_SKIP_PERCENT,
+    .evoSkipMaxOver      = HOENN_SCALING_EVO_SKIP_MAX_OVER,
     .minLevel            = HOENN_SCALING_MIN_LEVEL,
     .maxLevel            = HOENN_SCALING_MAX_LEVEL,
     .defaultFloor        = HOENN_SCALING_DEFAULT_FLOOR,
@@ -356,6 +359,17 @@ static u32 GetRematchProgressStep(void)
         return 2 * REMATCH_BAND_STEPS_PER_REGION + GetBandBadgeStep(GetHoennBadgeCount());
     return 3 * REMATCH_BAND_STEPS_PER_REGION - 1;
 }
+
+// Ace of a league rematch at P plus this offset, by room (GetLeagueRematchRoom).
+static const s8 sLeagueRoomOffsets[LEAGUE_ROOM_COUNT] =
+{
+    [LEAGUE_ROOM_NONE]     = 0,
+    [LEAGUE_ROOM_1]        = LEAGUE_ROOM_1_OFFSET,
+    [LEAGUE_ROOM_2]        = LEAGUE_ROOM_2_OFFSET,
+    [LEAGUE_ROOM_3]        = LEAGUE_ROOM_3_OFFSET,
+    [LEAGUE_ROOM_4]        = LEAGUE_ROOM_4_OFFSET,
+    [LEAGUE_ROOM_CHAMPION] = LEAGUE_CHAMPION_OFFSET,
+};
 
 // level, ace: fixed levels. The ace goes into [P + low, P + high], the others keep
 // their distance to it.
@@ -808,7 +822,8 @@ static u32 TrainerEvoHash(u16 trainerId, u8 partyIndex, u8 step)
 // Trainer Pokemon only: evolves up to two steps if the scaled level allows it.
 // Level evolutions at their level; stone, trade and level-0 (condition-only) ones
 // at GetTrainerEvoLevel.
-// Each step is skipped with evoSkipPercent, which also ends the evolution.
+// Each step is skipped with evoSkipPercent, which also ends the evolution, but not
+// once the scaled level is evoSkipMaxOver above the step's lowest evolution level.
 // Skips and branches come from TrainerEvoHash.
 // Call right after ScaleTrainerMonLevel or ScalePartnerMonLevel for the same Pokemon.
 // partyIndex: its index in the trainer's party data.
@@ -836,7 +851,7 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
     {
         const struct Evolution *evos = GetSpeciesEvolutions(species);
         u16 candidates[8];
-        u32 count = 0, hash;
+        u32 count = 0, hash, minThreshold = 0xFF;
 
         if (evos == NULL)
             break;
@@ -864,6 +879,8 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
             }
             if (scaledLevel < threshold)
                 continue;
+            if (threshold < minThreshold)
+                minThreshold = threshold;
             // Each target once (Eevee: 12 evolutions into 8 species).
             for (j = 0; j < count; j++)
             {
@@ -876,7 +893,8 @@ u16 ScaleTrainerMonSpecies(u16 species, u8 scaledLevel, u16 trainerId, u8 partyI
         if (count == 0)
             break;
         hash = TrainerEvoHash(trainerId, partyIndex, step);
-        if ((hash & 0xFFFF) % 100 < rules->evoSkipPercent)
+        if ((hash & 0xFFFF) % 100 < rules->evoSkipPercent
+         && (rules->evoSkipMaxOver == 0 || scaledLevel < minThreshold + rules->evoSkipMaxOver))
             break;
         species = candidates[(hash >> 16) % count];
     }
@@ -959,17 +977,21 @@ u8 ScaleTrainerMonLevel(const struct Trainer *trainer, u16 trainerId, u8 level, 
 
 #if LEVEL_REMAP == TRUE
 #if REMATCH_LEVEL_BAND == TRUE
-    // Phone rematches: just below the player. Kanto gym leader rematches: just above.
-    // League rematches and Red: at least just above, no upper limit.
+    // Phone rematches: up to the player's level. Gym leader rematches of all regions:
+    // just above. Elite Four and champion rematches: a fixed offset per room. All
+    // follow the progress step.
+    u32 room;
+
     if (partyMaxLevel != 0 && IsNormalPhoneRematchBattle(trainerId))
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
                                      -REMATCH_BAND_BELOW, -REMATCH_BAND_ABOVE);
-    if (partyMaxLevel != 0 && IsKantoLeaderRematchBattle(trainerId))
+    if (partyMaxLevel != 0 && IsLeaderRematchBattle(trainerId))
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
                                      LEADER_REMATCH_BAND_LOW, LEADER_REMATCH_BAND_HIGH);
-    if (partyMaxLevel != 0 && IsLeagueRematchBattle(trainerId))
+    room = GetLeagueRematchRoom(trainerId);
+    if (partyMaxLevel != 0 && room != LEAGUE_ROOM_NONE)
         return ApplyRematchLevelBand(RemapTrainerLevel(trainer, level), RemapTrainerLevel(trainer, partyMaxLevel),
-                                     LEAGUE_REMATCH_BAND_LOW, MAX_LEVEL);
+                                     sLeagueRoomOffsets[room], sLeagueRoomOffsets[room]);
 #endif
     return RemapTrainerLevel(trainer, level);
 #endif

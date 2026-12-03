@@ -136,7 +136,6 @@
 #define MULTI_SEAGALLOP_V13                125
 #define MULTI_SEAGALLOP_V12                126
 #define MULTI_SEAGALLOP_VERMILION          127
-#define MULTI_GAME_CORNER_POKEMON_PRIZES   128
 #define MULTI_GAME_CORNER_TMPRIZES         129
 #define MULTI_GAME_CORNER_BATTLE_ITEM_PRIZES             130
 #define MULTI_DEPT_STORE_ELEVATOR                        131

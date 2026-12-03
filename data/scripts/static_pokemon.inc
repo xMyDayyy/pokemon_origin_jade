@@ -14,6 +14,15 @@ EventScript_MonFlewAway::
 	release
 	end
 
+@ Origin Jade: the Poke Flute channel of the radio wakes Snorlax (as in GSC).
+EventScript_AwakenSnorlaxWithRadio::
+	message Text_HeldRadioToSnorlax
+	waitmessage
+	playfanfare MUS_RG_POKE_FLUTE
+	waitfanfare
+	msgbox Text_SnorlaxWokeUp
+	return
+
 EventScript_AwakenSnorlax::
 	message Text_PlayedPokeFlute
 	waitmessage

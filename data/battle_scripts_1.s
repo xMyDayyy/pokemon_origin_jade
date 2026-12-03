@@ -4104,6 +4104,7 @@ BattleScript_FaintedMonSendOutNew:
 	jumpifbytenotequal sSHIFT_SWITCHED, sZero, BattleScript_FaintedMonShiftSwitched
 BattleScript_FaintedMonSendOutNewEnd:
 	switchineffects BS_FAINTED
+BattleScript_FaintedMonSwitchInEvents:
 	switchinevents
 	jumpifbattletype BATTLE_TYPE_DOUBLE, BattleScript_FaintedMonEnd
 	cancelallactions
@@ -4115,7 +4116,13 @@ BattleScript_FaintedMonShiftSwitched:
 	switchinevents
 	resetsentmonsvalue
 	copybyte gBattlerTarget, sSAVED_BATTLER
-	goto BattleScript_FaintedMonSendOutNewEnd
+@ Origin Jade: entry hazards can knock out the player's new Pokémon in the switchinevents above.
+@ tryfaintmon then points gBattlerFainted at the player, and switchineffects BS_FAINTED would
+@ skip the opponent's new Pokémon: its fainted bit stays set and a later faint of the player
+@ asks the opponent for a second replacement (assert in getswitchedmondata). Shift only
+@ happens in single battles, so the opponent's new Pokémon is always BS_OPPONENT1.
+	switchineffects BS_OPPONENT1
+	goto BattleScript_FaintedMonSwitchInEvents
 
 BattleScript_HandleFaintedMonMultiple::
 	openpartyscreen BS_FAINTED_MULTIPLE_1, BattleScript_HandleFaintedMonMultipleStart

@@ -5,6 +5,21 @@ LavenderTown_VolunteerPokemonHouse_EventScript_MrFuji::
 	lock
 	faceplayer
 	goto_if_set FLAG_GOT_POKE_FLUTE, LavenderTown_VolunteerPokemonHouse_EventScript_AlreadyHavePokeFlute
+	@ Origin Jade: as in GSC, Mr. Fuji tunes the radio to the Poke Flute channel instead of
+	@ giving the item. FLAG_GOT_POKE_FLUTE opens the channel (src/pokenav_radio.c).
+	goto_if_unset FLAG_ENABLE_RADIO, LavenderTown_VolunteerPokemonHouse_EventScript_GivePokeFluteItem
+	msgbox LavenderTown_VolunteerPokemonHouse_Text_LetMeSeeYourPokegear
+	setflag FLAG_GOT_POKE_FLUTE
+	playfanfare MUS_RG_OBTAIN_KEY_ITEM
+	message LavenderTown_VolunteerPokemonHouse_Text_TunedRadioToPokeFlute
+	waitmessage
+	waitfanfare
+	msgbox LavenderTown_VolunteerPokemonHouse_Text_ExplainPokeFluteChannel
+	release
+	end
+
+@ Only without the radio card (cannot happen in a normal game).
+LavenderTown_VolunteerPokemonHouse_EventScript_GivePokeFluteItem::
 	msgbox LavenderTown_VolunteerPokemonHouse_Text_IdLikeYouToHaveThis
 	checkitemspace ITEM_POKE_FLUTE
 	goto_if_eq VAR_RESULT, FALSE, LavenderTown_VolunteerPokemonHouse_EventScript_NoRoomForPokeFlute
@@ -163,6 +178,52 @@ LavenderTown_VolunteerPokemonHouse_Text_IdLikeYouToHaveThis::
 	.string "your quest may fail.\p"
 	.string "I'm not sure if this will help you,\n"
 	.string "but I'd like you to have it.$"
+#endif
+
+LavenderTown_VolunteerPokemonHouse_Text_LetMeSeeYourPokegear::
+#if GERMAN
+	.string "Mr. Fuji: {PLAYER}!\p"
+	.string "Du kannst deinen Pokédex nicht\n"
+	.string "vollenden, wenn du deinen Pokémon nicht\l"
+	.string "genügend Liebe und Respekt\l"
+	.string "entgegenbringst.\p"
+	.string "Zeig mir doch bitte kurz dein\n"
+	.string "PokéCom. Das wird dir bei deinem\l"
+	.string "Abenteuer helfen.$"
+#else
+	.string "MR. FUJI: {PLAYER}…\p"
+	.string "Your POKéDEX quest is one that\n"
+	.string "requires strong dedication.\p"
+	.string "Without deep love for POKéMON,\n"
+	.string "your quest may fail.\p"
+	.string "I'm not sure if this will help you,\n"
+	.string "but may I see your POKéGEAR?$"
+#endif
+
+LavenderTown_VolunteerPokemonHouse_Text_TunedRadioToPokeFlute::
+#if GERMAN
+	.string "Mr. Fuji stellt das Radio im PokéCom\n"
+	.string "auf den Sender Pokéflöte ein!$"
+#else
+	.string "MR. FUJI tuned the POKéGEAR's radio\n"
+	.string "to the POKé FLUTE channel!$"
+#endif
+
+LavenderTown_VolunteerPokemonHouse_Text_ExplainPokeFluteChannel::
+#if GERMAN
+	.string "Schlafende Pokémon wachen auf, wenn\n"
+	.string "sie das Spiel der Pokéflöte hören!\p"
+	.string "Den Sender Pokéflöte empfängst du\n"
+	.string "überall in Kanto.\p"
+	.string "Lass ihn laufen und halte dein PokéCom\n"
+	.string "an schlafende Pokémon!$"
+#else
+	.string "Upon hearing the POKé FLUTE,\n"
+	.string "sleeping POKéMON will spring awake.\p"
+	.string "You can tune in to the POKé FLUTE\n"
+	.string "channel anywhere in KANTO.\p"
+	.string "Let it play and hold your POKéGEAR\n"
+	.string "up to POKéMON that are sleeping.$"
 #endif
 
 LavenderTown_VolunteerPokemonHouse_Text_ReceivedPokeFluteFromMrFuji::

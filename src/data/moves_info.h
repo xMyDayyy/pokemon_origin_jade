@@ -538,6 +538,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Ein eisiger Schlag. Er kann\n"
             "Frostbeulen verursachen."),
 #else
+            "An icy punch that may\n"
             "leave the foe with frostbite."),
 #endif
         #else
@@ -545,6 +546,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Ein Schlag, der den Gegner\n"
             "evtl. einfriert."),
 #else
+            "An icy punch that may\n"
             "freeze the foe."),
 #endif
         #endif
@@ -2088,6 +2090,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Versprüht ätzende Flüssig-\n"
             "keit, senkt evtl. SPEZ. VERT."),
 #else
+            "Sprays a hide-melting acid.\n"
             "May lower Sp. Def."),
 #endif
         #else
@@ -2095,6 +2098,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Versprüht ätzende Flüssig-\n"
             "keit, senkt evtl. VERT."),
 #else
+            "Sprays a hide-melting acid.\n"
             "May lower Defense."),
 #endif
         #endif
@@ -2295,6 +2299,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Eine riesige Welle bricht\n"
             "über das Kampffeld herein."),
 #else
+            "Creates a huge wave, then\n"
             "crashes it down on the field."),
 #endif
         #else
@@ -2302,6 +2307,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Eine riesige Welle bricht\n"
             "über den Gegner herein."),
 #else
+            "Creates a huge wave, then\n"
             "crashes it down on the foes."),
 #endif
         #endif
@@ -2336,6 +2342,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Ein eisiger Strahl. Er kann\n"
             "Frostbeulen verursachen."),
 #else
+            "Blasts the foe with an icy\n"
             "beam. May cause frostbite."),
 #endif
         #else
@@ -2343,6 +2350,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Gegner wird von Eisstrahl\n"
             "getroffen, friert evtl. ein."),
 #else
+            "Blasts the foe with an icy\n"
             "beam that may freeze it."),
 #endif
         #endif
@@ -2381,6 +2389,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Ein eisiger Sturm. Er kann\n"
             "Frostbeulen verursachen."),
 #else
+            "Hits the foes with an icy\n"
             "storm. May cause frostbite."),
 #endif
         #else
@@ -2388,6 +2397,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Ein Schneesturm, der den\n"
             "Gegner einfrieren kann."),
 #else
+            "Hits the foes with an icy\n"
             "storm that may freeze it."),
 #endif
         #endif
@@ -4082,6 +4092,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Anwender schrumpft. Flucht-\n"
             "wert steigt deutlich."),
 #else
+            "Minimizes the user's size to\n"
             "sharply raise evasiveness."),
 #endif
         #else
@@ -4089,6 +4100,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Anwender schrumpft, um\n"
             "Fluchtwert zu erhöhen."),
 #else
+            "Minimizes the user's size to\n"
             "raise evasiveness."),
 #endif
         #endif
@@ -5994,6 +6006,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Wandelt Typ d. Anwenders in\n"
             "Typ der ersten Attacke."),
 #else
+            "Changes the user's type\n"
             "into first known move's type."),
 #endif
         #else
@@ -6001,6 +6014,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Wandelt Typ d. Anwenders in\n"
             "bekannten Attacken-Typ."),
 #else
+            "Changes the user's type\n"
             "into a known move's type."),
 #endif
         #endif
@@ -6038,6 +6052,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Feuert 3 Arten von Strahlen.\n"
             "Evtl. Verbr./Paral./Frostb."),
 #else
+            "Fires three types of beams.\n"
                     "May burn/para/frostbite."),
 #endif
         #else
@@ -6045,6 +6060,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Feuert 3 Arten von Strahlen\n"
             "gleichzeitig ab."),
 #else
+            "Fires three types of beams.\n"
                     "May burn/paralyze/freeze."),
 #endif
         #endif
@@ -6784,6 +6800,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Bläst Schnee. Kann dabei\n"
             "Frostbeulen verursachen."),
 #else
+            "Blasts the foes with a snowy\n"
             "gust. May cause frostbite."),
 #endif
         #else
@@ -6791,6 +6808,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Schnee auf Gegner, der\n"
             "evtl. eingefroren wird."),
 #else
+            "Blasts the foes with a snowy\n"
             "gust. May cause freezing."),
 #endif
         #endif
@@ -8462,6 +8480,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Dreht sich, entfernt Effekte\n"
             "und erhöht das Tempo."),
 #else
+            "User spins and removes some\n"
             "effects, while upping speed."),
 #endif
         #else
@@ -8469,6 +8488,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Trifft den Gegner durch\n"
             "Drehen mit max. Tempo."),
 #else
+            "User spins and removes some\n"
             "effects."),
 #endif
         #endif
@@ -8946,6 +8966,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Beißt mit Reißzähnen zu\n"
             "und senkt evtl. VERT."),
 #else
+            "Crunches with sharp fangs.\n"
             "May lower Defense."),
 #endif
         #else
@@ -8953,6 +8974,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
             "Beißt mit Reißzähnen zu und\n"
             "senkt evtl. SPEZ. VERT."),
 #else
+            "Crunches with sharp fangs.\n"
             "May lower Sp. Def."),
 #endif
         #endif

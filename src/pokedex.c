@@ -4610,13 +4610,9 @@ u16 GetKantoPokedexCount(u8 caseID)
     u16 count = 0;
     u16 i;
 
+    // The whole Kanto block, Mew (its last entry) included.
     for (i = 0; i < KANTO_DEX_COUNT - 1; i++)
     {
-#if IS_HNS
-        // Origin Jade: only the 151, not the babies and later evolutions.
-        if (KantoToNationalOrder(i + 1) > NATIONAL_DEX_MEW)
-            continue;
-#endif
         switch (caseID)
         {
         case FLAG_GET_SEEN:
@@ -4681,15 +4677,11 @@ bool16 HasAllKantoMons(void)
 {
     u32 i, j, k;
 
-    // -1 excludes Mew
+    // Kanto numbers 1 to KANTO_DEX_MEW: the whole block with its babies and later
+    // evolutions (Crobat...). Mew, its last entry, is skipped as mythical.
     for (i = 0; i < KANTO_DEX_COUNT - 1; i++)
     {
         j = KantoToNationalOrder(i + 1);
-#if IS_HNS
-        // Origin Jade: only the 151, not the babies and later evolutions.
-        if (j > NATIONAL_DEX_MEW)
-            continue;
-#endif
         k = NationalPokedexNumToSpecies(j);
         if (!(gSpeciesInfo[k].dexNotRequired || (gSpeciesInfo[k].isMythical && !gSpeciesInfo[k].dexForceRequired)) && !GetSetPokedexFlag(j, FLAG_GET_CAUGHT))
             return FALSE;
@@ -4706,7 +4698,8 @@ bool16 HasAllJohotoMons(void)
         j = JohtoToNationalOrder(i + 1);
         k = NationalPokedexNumToSpecies(j);
 #if IS_HNS
-        // Origin Jade: Johto's Hoenn species (Azurill, Wynaut) are not needed.
+        // Origin Jade: Hoenn species in the Johto Pokedex are not needed (none since
+        // Azurill and Wynaut count to Johto: they hatch there, see region_rule_oj.c).
         if (GetSpeciesRegion(k) == REGION_HOENN)
             continue;
 #endif

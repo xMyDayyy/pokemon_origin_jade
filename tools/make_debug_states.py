@@ -163,6 +163,7 @@ CUT_LABELS_POST_TITLE = {
     "FuchsiaCity_Gym_EventScript_JanineRematch",
     "FuchsiaCity_Gym_EventScript_JanineRematchPostJohto",
     "FuchsiaCity_Gym_EventScript_JanineGiveTM",
+    # Blue's gym after the Hoenn title (final battle, TM Trick Room) is cut below.
     # TM Explosion for a Rage Candy Bar from Mahogany Town.
     "UndergroundPath_NorthSouthTunnel_EventScript_BaldingManCandyBar",
     # Rewards after the Kanto title or its rematch tier.
@@ -173,9 +174,6 @@ CUT_LABELS_POST_TITLE = {
     "ViridianForest_EventScript_RickGiveTMXScissor",
     "Route25_SeaCottage_EventScript_BillTryGiveBoxLink",
     "Route25_SeaCottage_EventScript_GrandpaAfterTitle",
-    "ViridianCity_Gym_EventScript_BlueLeader",
-    "ViridianCity_Gym_EventScript_BlueRematch",
-    "ViridianCity_Gym_EventScript_BlueRematchPostJohto",
     # Gym leader rematches after the Kanto title.
     "PewterCity_Gym_EventScript_BrockRematch",
     "PewterCity_Gym_EventScript_BrockRematchPostJohto",
@@ -217,6 +215,14 @@ CUT_LABELS_ALWAYS = {
     # in state B the scene runs after the warp into Oak's lab.
     "PalletTown_ProfessorOaksLab_EventScript_TroyScene",
     "PalletTown_ProfessorOaksLab_EventScript_Troy",
+    # Blue leads the Viridian Gym only after the Hoenn title (final battle).
+    "ViridianCity_Gym_EventScript_BlueLeader",
+    "ViridianCity_Gym_EventScript_BlueFinal",
+    # Second spot of the hidden Macho Brace in Blue's layout (same flag as 2, 2).
+    "ViridianCity_Gym_EventScript_MachoBraceBlue",
+    # Silver on the Mt. Silver summit (from the Johto title on) is an optional final
+    # boss with a rematch pause: the debug states leave him unbeaten.
+    "MtSilver_SummitDay_EventScript_Silver",
     # Jirachi on Route 4 comes after the first trip to Hoenn.
     "Route4_EventScript_TryShowJirachi",
     "Route4_EventScript_WhiteRock",
@@ -636,14 +642,14 @@ MANUAL_FLAGS_B = {
     # One-time encounters caught (the maps set these on every visit as well).
     "FLAG_HIDE_HO_OH": 1, "FLAG_HIDE_LUGIA": 1, "FLAG_HIDE_LAKE_OF_RAGE_GYARADOS": 1, "FLAG_HIDE_MEWTWO": 1,
     "FLAG_HIDE_UNION_CAVE_LAPRAS": 1,
-    # Silver waits in Johto's league center after the title.
-    "FLAG_HIDE_INDIGO_PLATEAU_SILVER": 0,
+    # Silver left Johto's league center after his last battle there.
+    "FLAG_HIDE_INDIGO_PLATEAU_SILVER": 1,
     # Lake of Rage and Mahogany done.
     "FLAG_HIDE_LAKE_OF_RAGE_LANCE": 1, "FLAG_HIDE_MAHOGANY_TOWN_SHOP_NPCS": 1,
     "FLAG_HIDE_LAB_POLICEMAN": 1, "FLAG_HIDE_NEWBARKTOWN_LAB_AIDE": 0,
     "FLAG_HIDE_VIOLET_CITY_AIDE": 1, "FLAG_HIDE_VIOLET_CITY_KIMONO_GIRL": 1,
     "FLAG_RECEIVED_FIRST_BALLS": 1,
-    # Red beaten; he returns for rematches.
+    # Silver waits on the summit from the Johto title on (unbeaten, see above).
     "FLAG_HIDE_MTSILVER_RED": 0,
     # Rocket Hideout done.
     "FLAG_HIDE_ROCKETHIDEOUT2_ARIANA_AND_GRUNT": 1, "FLAG_HIDE_ROCKETHIDEOUT2_LANCE_DRAGONITE": 1,
@@ -2025,14 +2031,16 @@ class Species:
         return self.info[s]["num"]
 
     def region(self, s):
+        # The table first, like GetSpeciesRegion (src/region_rule_oj.c): Azurill
+        # and Wynaut are Johto species although their numbers are in Hoenn.
         n = self.national[s]
+        if n in self.later:
+            return self.later[n]
         if n <= 151:
             return "Kanto"
         if n <= 251:
             return "Johto"
-        if n <= 386:
-            return "Hoenn"
-        return self.later.get(n, "Hoenn")
+        return "Hoenn"
 
     def canonical(self, s):
         """The base species of a species or form, by national number."""

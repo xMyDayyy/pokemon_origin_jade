@@ -1,5 +1,6 @@
 #include "global.h"
 #include "gba/m4a_internal.h"
+#include "regions.h"
 #include "global.h"
 
 extern const u8 gCgb3Vol[];
@@ -113,6 +114,16 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
     if (gbsEnabled)
     {
         int i;
+        // Origin Jade: in Kanto the GB Player plays the Red/Blue music, also for the song
+        // ids that Johto and Hoenn share (victory, surf, bike, encounter themes ...).
+        if (IsGen1MusicArea())
+        {
+            for (i = 0; gGBSSongTableKanto[i].songID != 0xFFFFFFFF; i++)
+            {
+                if (gGBSSongTableKanto[i].songID == songID)
+                    return &gGBSSongTableKanto[i].song;
+            }
+        }
         for (i = 0; gGBSSongTable[i].songID != 0xFFFFFFFF; i++)
         {
             if (gGBSSongTable[i].songID == songID)
@@ -122,12 +133,21 @@ const struct Song *GetSong(int songID, bool32 gbsEnabled)
     return &gSongTable[songID];
 }
 
+// Origin Jade: GBSMain (src/gbs.c) turns NR50 down and nothing turns it back up, so an
+// m4a song on the BGM player (0) after a GBS track had its PSG parts quiet or silent.
+static void RestoreNR50ForM4ABGM(u16 n, const struct Song *song, bool32 gbsEnabled)
+{
+    if (gbsEnabled && song == &gSongTable[n] && song->ms == 0)
+        REG_NR50 = 0x77;
+}
+
 void m4aSongNumStart(u16 n, bool32 gbsEnabled)
 {
     const struct MusicPlayer *mplayTable = gMPlayTable;
     const struct Song *song = GetSong(n, gbsEnabled);
     const struct MusicPlayer *mplay = &mplayTable[song->ms];
 
+    RestoreNR50ForM4ABGM(n, song, gbsEnabled);
     MPlayStart(mplay->info, song->header);
 }
 
@@ -137,6 +157,7 @@ void m4aSongNumStartOrChange(u16 n, bool32 gbsEnabled)
     const struct Song *song = GetSong(n, gbsEnabled);
     const struct MusicPlayer *mplay = &mplayTable[song->ms];
 
+    RestoreNR50ForM4ABGM(n, song, gbsEnabled);
     if (mplay->info->songHeader != song->header)
     {
         MPlayStart(mplay->info, song->header);
@@ -196,8 +217,29 @@ void m4aMPlayAllStop(void)
         m4aMPlayStop(&gPokemonCryMusicPlayers[i]);
 }
 
+static bool32 IsGBSSongHeader(const struct SongHeader *header)
+{
+    int i;
+
+    for (i = 0; gGBSSongTable[i].songID != 0xFFFFFFFF; i++)
+    {
+        if (gGBSSongTable[i].song.header == header)
+            return TRUE;
+    }
+    for (i = 0; gGBSSongTableKanto[i].songID != 0xFFFFFFFF; i++)
+    {
+        if (gGBSSongTableKanto[i].song.header == header)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void m4aMPlayContinue(struct MusicPlayerInfo *mplayInfo)
 {
+    // Origin Jade: after a GBS fanfare (SE2) the BGM resumes here and not through
+    // m4aSongNumStart, so NR50 is still turned down. A GBS song sets its own.
+    if (mplayInfo == &gMPlayInfo_BGM && !IsGBSSongHeader(mplayInfo->songHeader))
+        REG_NR50 = 0x77;
     MPlayContinue(mplayInfo);
 }
 

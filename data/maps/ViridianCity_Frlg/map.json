@@ -422,6 +422,15 @@
     },
     {
       "type": "trigger",
+      "x": 43,
+      "y": 15,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "ViridianCity_EventScript_GymClosed"
+    },
+    {
+      "type": "trigger",
       "x": 25,
       "y": 9,
       "elevation": 3,

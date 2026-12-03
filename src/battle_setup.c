@@ -255,7 +255,7 @@ const struct RematchTrainer gRematchTable[REMATCH_TABLE_ENTRIES] =
     [REMATCH_JOHN_AND_JAY] = REMATCH(TRAINER_BEVERLY_HNS,  TRAINER_BEVERLY_2_HNS, TRAINER_BEVERLY_3_HNS, TRAINER_BEVERLY_4_HNS, TRAINER_BEVERLY_5_HNS, MAP_NATIONAL_PARK_NORMAL_HNS),
     [REMATCH_JEFFREY]      = REMATCH(TRAINER_HUEY_HNS,     TRAINER_HUEY_2_HNS,    TRAINER_HUEY_3_HNS,    TRAINER_HUEY_4_HNS,    TRAINER_HUEY_4_HNS,    MAP_OLIVINE_CITY_LIGHTHOUSE_HNS),
     [REMATCH_CAMERON]      = REMATCH(TRAINER_GAVEN_HNS,    TRAINER_GAVEN_2_HNS,   TRAINER_GAVEN_3_HNS,   TRAINER_GAVEN_3_HNS,   TRAINER_GAVEN_3_HNS,   MAP_ROUTE26_HNS),
-    [REMATCH_JACKI]        = REMATCH(TRAINER_BETH_HNS,     TRAINER_BETH_2_HNS,    TRAINER_BETH_3_HNS,    TRAINER_BETH_3_HNS,    TRAINER_BETH_3_HNS,    MAP_ROUTE26_HNS),
+    [REMATCH_JACKI]        = REMATCH(TRAINER_BETH_HNS,     TRAINER_BETH_2_HNS,    TRAINER_BETH_3_HNS,    TRAINER_BETH_3_HNS,    TRAINER_BETH_3_HNS,    MAP_ROUTE26NORTH_HNS),
     [REMATCH_WALTER]       = REMATCH(TRAINER_JOSE_HNS,     TRAINER_JOSE_2_HNS,    TRAINER_JOSE_3_HNS,    TRAINER_JOSE_3_HNS,    TRAINER_JOSE_3_HNS,    MAP_ROUTE27_HNS),
     [REMATCH_KAREN]        = REMATCH(TRAINER_REENA_HNS,    TRAINER_REENA_2_HNS,   TRAINER_REENA_3_HNS,   TRAINER_REENA_3_HNS,   TRAINER_REENA_3_HNS,   MAP_ROUTE27_HNS),
 
@@ -694,6 +694,11 @@ void StartWallyTutorialBattle(void)
     gIsOldManTutorialBattle = FALSE;
     // Origin Jade: Ralts gets the scaled wild level.
     CreateMaleMon(&gEnemyParty[0], SPECIES_RALTS, IS_HNS ? ScaleWildMonLevel(5) : 5);
+    // Origin Jade: only Growl as in the original (no Hypnosis, Teleport, Future Sight).
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_GROWL, 0);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 1);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 2);
+    SetMonMoveSlot(&gEnemyParty[0], MOVE_NONE, 3);
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_ReturnToFieldContinueScriptPlayMapMusic;
     gBattleTypeFlags = BATTLE_TYPE_CATCH_TUTORIAL;
@@ -2624,46 +2629,117 @@ bool32 IsNormalPhoneRematchBattle(u16 trainerId)
     return tableId >= 0 && tableId < REMATCH_SPECIAL_TRAINER_START;
 }
 
-// Kanto gym leader rematch in the gym (HnS Kanto leader class, script set
-// FLAG_TEMP_KANTO_LEADER_REMATCH): trainerId is the opponent.
-bool32 IsKantoLeaderRematchBattle(u16 trainerId)
+#if defined(POKEMON_HNS)
+// Hoenn rows of gRematchTable from firstRow to lastRow: the row of a rematch team
+// (columns 1 to 4), -1 for the first battle (column 0) or another trainer.
+static s32 GetHoennRematchTierRow(u16 trainerId, u32 firstRow, u32 lastRow)
+{
+    u32 i, j;
+
+    for (i = firstRow; i <= lastRow; i++)
+    {
+        if (gRematchTable[i].trainerIds[0] == trainerId)
+            return -1;
+        for (j = 1; j < REMATCHES_COUNT; j++)
+        {
+            if (gRematchTable[i].trainerIds[j] == trainerId)
+                return i;
+        }
+    }
+    return -1;
+}
+
+STATIC_ASSERT(REMATCH_WALLACE - REMATCH_SIDNEY == LEAGUE_ROOM_CHAMPION - LEAGUE_ROOM_1, sHoennLeagueRowsAreRooms);
+#endif
+
+// Gym leader rematch teams of all three regions, by trainer id or class, so every
+// way into the battle gets the leader band:
+// Kanto: HnS Kanto leader class (rematches in the gyms, Janine's and Blue's
+// first battle). Johto: the _2 and POSTOBC teams. Hoenn: the rematch tiers of
+// Roxanne to Juan (gRematchTable).
+bool32 IsLeaderRematchBattle(u16 trainerId)
 {
 #if defined(POKEMON_HNS)
-    if (!FlagGet(FLAG_TEMP_KANTO_LEADER_REMATCH))
+    if (trainerId == TRAINER_NONE || trainerId >= TRAINERS_COUNT)
         return FALSE;
-    if (trainerId == TRAINER_NONE || trainerId != TRAINER_BATTLE_PARAM.opponentA)
+    // Blue's final battle after the Hoenn title keeps its fixed level 100.
+    if (trainerId == TRAINER_BLUE_FINAL_HNS)
         return FALSE;
-    return GetTrainerClassFromId(trainerId) == TRAINER_CLASS_LEADER_KANTO_HNS;
+    if (GetTrainerClassFromId(trainerId) == TRAINER_CLASS_LEADER_KANTO_HNS)
+        return TRUE;
+    switch (trainerId)
+    {
+    case TRAINER_FALKNER_2_HNS:
+    case TRAINER_BUGSY_2_HNS:
+    case TRAINER_WHITNEY_2_HNS:
+    case TRAINER_MORTY_2_HNS:
+    case TRAINER_CHUCK_2_HNS:
+    case TRAINER_JASMINE_2_HNS:
+    case TRAINER_PRYCE_2_HNS:
+    case TRAINER_CLAIR_2_HNS:
+    case TRAINER_FALKNER_POSTOBC_HNS:
+    case TRAINER_BUGSY_POSTOBC_HNS:
+    case TRAINER_WHITNEY_POSTOBC_HNS:
+    case TRAINER_MORTY_POSTOBC_HNS:
+    case TRAINER_CHUCK_POSTOBC_HNS:
+    case TRAINER_JASMINE_POSTOBC_HNS:
+    case TRAINER_PRYCE_POSTOBC_HNS:
+    case TRAINER_CLAIR_POSTOBC_HNS:
+        return TRUE;
+    default:
+        return GetHoennRematchTierRow(trainerId, REMATCH_ROXANNE, REMATCH_JUAN) >= 0;
+    }
 #else
     return FALSE;
 #endif
 }
 
-// Johto league rematch teams (after the Johto title) and Red: by trainer id, so
-// every way into these battles gets the level floor without a script flag.
-bool32 IsLeagueRematchBattle(u16 trainerId)
+// Elite Four and champion rematch teams of all three regions, by trainer id, with the
+// room of the league (LEAGUE_ROOM_1 to LEAGUE_ROOM_CHAMPION, LEAGUE_ROOM_NONE otherwise):
+// Kanto after the Kanto title (Lorelei, Bruno, Agatha, Lance _2, champion Blue),
+// Johto after the Johto title (Will, Koga, Bruno, Karen, Lance _2 and POSTOBC),
+// Hoenn after the Hoenn title (Sidney, Phoebe, Glacia, Drake, Wallace _2).
+// Red is not part of it.
+u32 GetLeagueRematchRoom(u16 trainerId)
 {
 #if defined(POKEMON_HNS)
+    s32 row;
+
     switch (trainerId)
     {
+    case TRAINER_NONE:
+        return LEAGUE_ROOM_NONE;
+    case TRAINER_ELITE_FOUR_LORELEI_2:
     case TRAINER_WILL_2_HNS:
-    case TRAINER_KOGA_2_HNS:
-    case TRAINER_BRUNO_2_HNS:
-    case TRAINER_KAREN_2_HNS:
-    case TRAINER_LANCE_2_HNS:
     case TRAINER_WILL_POSTOBC_HNS:
+        return LEAGUE_ROOM_1;
+    case TRAINER_ELITE_FOUR_BRUNO_2:
+    case TRAINER_KOGA_2_HNS:
     case TRAINER_KOGA_POSTOBC_HNS:
+        return LEAGUE_ROOM_2;
+    case TRAINER_ELITE_FOUR_AGATHA_2:
+    case TRAINER_BRUNO_2_HNS:
     case TRAINER_BRUNO_POSTOBC_HNS:
+        return LEAGUE_ROOM_3;
+    case TRAINER_ELITE_FOUR_LANCE_2:
+    case TRAINER_KAREN_2_HNS:
     case TRAINER_KAREN_POSTOBC_HNS:
+        return LEAGUE_ROOM_4;
+    case TRAINER_CHAMPION_REMATCH_SQUIRTLE:
+    case TRAINER_CHAMPION_REMATCH_BULBASAUR:
+    case TRAINER_CHAMPION_REMATCH_CHARMANDER:
+    case TRAINER_LANCE_2_HNS:
     case TRAINER_LANCE_POSTOBC_HNS:
-    case TRAINER_RED_HNS:
-    case TRAINER_RED_POSTOBC_HNS:
-        return TRUE;
+        return LEAGUE_ROOM_CHAMPION;
     default:
-        return FALSE;
+        // Rows REMATCH_SIDNEY to REMATCH_WALLACE are the rooms in order.
+        row = GetHoennRematchTierRow(trainerId, REMATCH_SIDNEY, REMATCH_WALLACE);
+        if (row < 0)
+            return LEAGUE_ROOM_NONE;
+        return LEAGUE_ROOM_1 + (row - REMATCH_SIDNEY);
     }
 #else
-    return FALSE;
+    return LEAGUE_ROOM_NONE;
 #endif
 }
 

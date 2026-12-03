@@ -93,12 +93,12 @@ const u8 gText_StatSharply[] = _("sharply ");
 #if GERMAN
 const u8 gText_StatRose[] = _("steigt.");
 #else
-const u8 gText_StatRose[] = _("rose!");
+const u8 gText_StatRose[] = _("");
 #endif
 #if GERMAN
 const u8 gText_StatFell[] = _("sinkt.");
 #else
-const u8 gText_StatFell[] = _("fell!");
+const u8 gText_StatFell[] = _("");
 #endif
 #if GERMAN
 const u8 gText_DefendersStatRose[] = _("{B_BUFF1} von\n{B_DEF_NAME_WITH_PREFIX} {B_BUFF2}");

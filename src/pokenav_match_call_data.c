@@ -1,5 +1,8 @@
 #include "global.h"
 #include "battle_setup.h"
+#include "boss_rematch_oj.h"
+#include "constants/boss_rematch_oj.h"
+#include "event_scripts.h"
 #include "data.h"
 #include "event_data.h"
 #include "string_util.h"
@@ -693,6 +696,35 @@ static const struct MatchCallStructTrainer sWallaceMatchCallHeader =
     .textData = sWallaceTextScripts
 };
 
+// Origin Jade: Blue (Viridian Gym) and Silver (Mt. Silver summit) give their number
+// after the first win over their final team. The flag is that win, the name is the one
+// the player chose (GetBossMatchCallName), the call text follows the rematch pause
+// (BufferBossMatchCallText, src/boss_rematch_oj.c).
+static const match_call_text_data_t sBossTextScripts[] = {
+    { Common_Text_BlueMatchCallResting, ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+
+static const struct MatchCallStructNPC sBlueMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_VIRIDIAN_CITY,
+    .flag = TRAINER_FLAGS_START + TRAINER_BLUE_FINAL_HNS,
+    .desc = COMPOUND_STRING(DE_EN("Rivale", "RIVAL")),
+    .name = NULL,
+    .textData = sBossTextScripts
+};
+
+static const struct MatchCallStructNPC sSilverMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_MT_SILVER,
+    .flag = FLAG_DEFEATED_RED,
+    .desc = COMPOUND_STRING(DE_EN("Rivale", "RIVAL")),
+    .name = NULL,
+    .textData = sBossTextScripts
+};
+
 static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_MR_STONE]   = {.npc    = &sMrStoneMatchCallHeader},
     [MC_HEADER_PROF_BIRCH] = {.birch  = &sProfBirchMatchCallHeader},
@@ -716,7 +748,9 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_PHOEBE]     = {.leader = &sPhoebeMatchCallHeader},
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
-    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader}
+    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
+    [MC_HEADER_BLUE]       = {.npc    = &sBlueMatchCallHeader},
+    [MC_HEADER_SILVER]     = {.npc    = &sSilverMatchCallHeader},
 };
 
 #else // Emerald
@@ -1685,8 +1719,31 @@ void MatchCall_GetMessage(u32 idx, u8 *dest)
     sMatchCall_GetMessageFunctions[i](matchCall, dest);
 }
 
+#if IS_HNS
+// Origin Jade: the PokeCom entry of a final boss after his first win, -1 for any other.
+static s32 GetMatchCallBoss(match_call_t matchCall)
+{
+    if (matchCall.npc == &sBlueMatchCallHeader)
+        return BOSS_REMATCH_BLUE;
+    if (matchCall.npc == &sSilverMatchCallHeader)
+        return BOSS_REMATCH_SILVER;
+    if (matchCall.npc == &sStevenMatchCallHeader && FlagGet(FLAG_DEFEATED_METEOR_FALLS_STEVEN))
+        return BOSS_REMATCH_STEVEN;
+    return -1;
+}
+#endif
+
 static void MatchCall_GetMessage_NPC(match_call_t matchCall, u8 *dest)
 {
+#if IS_HNS
+    s32 boss = GetMatchCallBoss(matchCall);
+
+    if (boss >= 0)
+    {
+        BufferBossMatchCallText(boss, dest);
+        return;
+    }
+#endif
     MatchCall_BufferCallMessageText(matchCall.npc->textData, dest);
 }
 
@@ -1793,6 +1850,12 @@ static void MatchCall_GetNameAndDesc_NPC(match_call_t matchCall, const u8 **desc
 {
     *desc = matchCall.npc->desc;
     *name = matchCall.npc->name;
+#if IS_HNS
+    if (matchCall.npc == &sBlueMatchCallHeader)
+        *name = GetBossMatchCallName(BOSS_REMATCH_BLUE);
+    else if (matchCall.npc == &sSilverMatchCallHeader)
+        *name = GetBossMatchCallName(BOSS_REMATCH_SILVER);
+#endif
 }
 
 static void MatchCall_GetNameAndDesc_Trainer(match_call_t matchCall, const u8 **desc, const u8 **name)

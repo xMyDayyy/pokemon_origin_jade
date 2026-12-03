@@ -11,21 +11,18 @@ CeruleanCity_Gym_EventScript_Misty::
 	end
 
 @ Rematch after the Kanto title: as often as the player likes, money only.
-@ After the Johto title the POSTOBC team. Level band: FLAG_TEMP_KANTO_LEADER_REMATCH.
+@ After the Johto title the POSTOBC team. Level band: IsLeaderRematchBattle (leader class).
 CeruleanCity_Gym_EventScript_MistyRematch::
 	msgbox CeruleanCity_Gym_Text_MistyRematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
-	setflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	goto_if_set FLAG_IS_JOHTO_CHAMPION, CeruleanCity_Gym_EventScript_MistyRematchPostJohto
 	trainerbattle_no_intro TRAINER_MISTY_HNS, CeruleanCity_Gym_Text_MistyRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 
 CeruleanCity_Gym_EventScript_MistyRematchPostJohto::
 	trainerbattle_no_intro TRAINER_MISTY_POSTOBC_HNS, CeruleanCity_Gym_Text_MistyRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 

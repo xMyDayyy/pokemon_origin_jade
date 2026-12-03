@@ -68,11 +68,6 @@
 #define REMATCH_FLAGS_COUNT                 (REMATCH_FLAGS_END - REMATCH_FLAGS_START + 1)
 #define REMATCH_FLAG_BYTES                  ((REMATCH_FLAGS_COUNT + 7) / 8)
 
-// Temp flag (cleared on every map load): set by the Kanto gym leader rematch
-// scripts (and Janine's and Blue's first battle) around trainerbattle_no_intro;
-// the team gets the phone rematch level band.
-#define FLAG_TEMP_KANTO_LEADER_REMATCH      FLAG_TEMP_D
-
 // SaveBlock1 bytes of the rematch area (step counters, rematchFlags, reserve).
 #define REMATCH_SAVE_AREA_SIZE              124
 

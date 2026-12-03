@@ -726,7 +726,17 @@ static bool8 HasAllFrontierSymbols(void)
 }
 
 #if IS_HNS
-// One star each for the Johto, Kanto and Hoenn titles and for beating Red.
+// Silver on the Mt. Silver summit: one fixed team in TRAINER_RIVAL_CHIKORITA_6_HNS.
+// The other two slots held starter teams in test builds and still count.
+static bool32 HasBeatenSummitSilver(void)
+{
+    return HasTrainerBeenFought(TRAINER_RIVAL_CYNDAQUIL_6_HNS)
+        || HasTrainerBeenFought(TRAINER_RIVAL_TOTODILE_6_HNS)
+        || HasTrainerBeenFought(TRAINER_RIVAL_CHIKORITA_6_HNS);
+}
+
+// One star each for the Johto, Kanto and Hoenn titles and one for beating all three
+// superbosses (Blue's final battle, Silver on Mt. Silver, Steven in Meteor Falls).
 // More stars need more entries in sHnsTrainerCardPals and sHoennTrainerCardPals.
 static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)
 {
@@ -738,8 +748,9 @@ static u8 GetHnSTrainerStars(struct TrainerCard *trainerCard)
         stars++;
     if (FlagGet(FLAG_IS_HOENN_CHAMPION))
         stars++;
-    // Red's script sets it after either of his teams.
-    if (FlagGet(FLAG_DEFEATED_RED))
+    if (HasTrainerBeenFought(TRAINER_BLUE_FINAL_HNS)
+     && HasBeatenSummitSilver()
+     && HasTrainerBeenFought(TRAINER_STEVEN))
         stars++;
 
     return stars;

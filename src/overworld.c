@@ -729,6 +729,16 @@ void SetWarpDestination(s8 mapGroup, s8 mapNum, s8 warpId, s8 x, s8 y)
     SetWarpData(&sWarpDestination, mapGroup, mapNum, warpId, x, y);
 }
 
+// Like SetWarpDestination, but keeps coordinates above 127 (tall maps such as Route 23).
+void SetWarpDestinationToCoords(s8 mapGroup, s8 mapNum, s16 x, s16 y)
+{
+    sWarpDestination.mapGroup = mapGroup;
+    sWarpDestination.mapNum = mapNum;
+    sWarpDestination.warpId = WARP_ID_NONE;
+    sWarpDestination.x = x;
+    sWarpDestination.y = y;
+}
+
 void SetWarpDestinationToMapWarp(s8 mapGroup, s8 mapNum, s8 warpId)
 {
     SetWarpDestination(mapGroup, mapNum, warpId, -1, -1);
@@ -1242,22 +1252,25 @@ static bool16 IsInfiltratedSpaceCenter(struct WarpData *warp)
     return FALSE;
 }
 
-#define IS_MAP(mapGroupId, mapNumId) \
-    (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(mapGroupId) && gSaveBlock1Ptr->location.mapNum == MAP_NUM(mapNumId))
+// Origin Jade: compares the map in warp (the warp or connection destination), not the
+// player's current location, so the takeover music also starts when the player walks into
+// Goldenrod City over a map connection.
+#define IS_WARP_MAP(warp, map) \
+    ((warp)->mapGroup == MAP_GROUP(map) && (warp)->mapNum == MAP_NUM(map))
 
 static bool16 IsRocketTakeover(struct WarpData *warp)
 {
     // Inject Rocket Takeover override logic
     if (VarGet(VAR_MAHOGANY_TOWN_STATE) == 16)
     {
-        if (IS_MAP(MAP_GOLDENROD_CITY_HNS, MAP_GOLDENROD_CITY_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS, MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS, MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS) ||
-            IS_MAP(MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS, MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS))
+        if (IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_1F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_2F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_3F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_4F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_RADIO_TOWER_5F_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_UNDERGROUND_ENTRANCE_HNS) ||
+            IS_WARP_MAP(warp, MAP_GOLDENROD_CITY_UNDERGROUND_TUNNEL_HNS))
             return TRUE;
     }
     return FALSE;
@@ -1320,6 +1333,92 @@ u16 GetWarpDestinationMusic(void)
     }
 }
 
+// Origin Jade: the PokeCom radio. A station the player tuned in (VAR_RADIO_MUSIC, see
+// GetRadioStationMusic) plays on every map instead of the map, Surf, Dive and bike music,
+// also after map changes, battles, menus, saving and loading, until the player turns the
+// dial off a station. Battles only interrupt it: Overworld_PlaySpecialMapMusic starts it
+// again on the way back to the field. Music still wins over the radio:
+//  - map music of gyms, the league, the Halls of Fame, the Pokemon Tower, legendary places,
+//    the Battle Pike, the Safari Zones and story states (IsRadioFreeMusic), and the Elite
+//    Four rooms (IsRadioFreeMap),
+//  - music a script plays (playbgm, fadenewbgm, trainer encounters, cutscenes) until the
+//    script returns to the default music (fadedefaultbgm) or the map changes,
+//  - music a script saved for the map (savebgm, playbgm with save), except the bike music.
+// The radio's effects (Pokemon March, Lullaby, Poke Flute) only work while it plays
+// (IsRadioMusicPlaying), so they pause together with the music.
+static bool32 IsRadioFreeMusic(u16 music)
+{
+    switch (music)
+    {
+    case MUS_NONE:
+    case MUS_ABNORMAL_WEATHER:
+    case MUS_ENCOUNTER_MAGMA:
+    case MUS_HG_ROCKET_TAKEOVER:
+    case MUS_GYM:
+    case MUS_RG_GYM:
+    case MUS_HG_GYM:
+    case MUS_HG_POKEMON_LEAGUE:
+    case MUS_HALL_OF_FAME_ROOM:
+    case MUS_HG_HALL_OF_FAME:
+    case MUS_RG_SLOW_PALLET:
+    case MUS_RG_POKE_TOWER:
+    case MUS_SEALED_CHAMBER:
+    case MUS_DP_SPEAR_PILLAR:
+    case MUS_DP_HALL_OF_ORIGIN:
+    case MUS_HG_BUG_CATCHING_CONTEST:
+    // Battle Pike and Safari Zones: their start menus have no PokeCom to turn the radio off.
+    case MUS_B_PIKE:
+    case MUS_SAFARI_ZONE:
+    case MUS_HG_SAFARI_ZONE:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+static bool32 IsRadioFreeMap(const struct WarpData *loc)
+{
+    static const u16 sMaps[] =
+    {
+        MAP_EVER_GRANDE_CITY_SIDNEYS_ROOM,
+        MAP_EVER_GRANDE_CITY_PHOEBES_ROOM,
+        MAP_EVER_GRANDE_CITY_GLACIAS_ROOM,
+        MAP_EVER_GRANDE_CITY_DRAKES_ROOM,
+        MAP_EVER_GRANDE_CITY_CHAMPIONS_ROOM,
+    };
+    u32 i;
+
+    // Kanto's league rooms (Lorelei to the Hall of Fame).
+    if (Overworld_GetMapHeaderByGroupAndId(loc->mapGroup, loc->mapNum)->regionMapSectionId == MAPSEC_POKEMON_LEAGUE)
+        return TRUE;
+    for (i = 0; i < ARRAY_COUNT(sMaps); i++)
+    {
+        if (loc->mapGroup == MAP_GROUP(sMaps[i]) && loc->mapNum == MAP_NUM(sMaps[i]))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// The radio song for a map with this map music, 0 if the map keeps its own music.
+static u16 GetRadioMusicAt(const struct WarpData *loc, u16 mapMusic)
+{
+    u16 radioMusic = GetRadioStationMusic();
+
+    if (!IS_HNS || radioMusic == 0 || IsRadioFreeMusic(mapMusic) || IsRadioFreeMap(loc))
+        return 0;
+    return radioMusic;
+}
+
+// The radio song to play on the current map now, 0 if the map music plays.
+u16 Overworld_GetRadioMusic(void)
+{
+    u16 saved = gSaveBlock1Ptr->savedMusic;
+
+    if (saved != MUS_DUMMY && saved != MUS_CYCLING && saved != MUS_RG_CYCLING && saved != MUS_HG_CYCLING)
+        return 0;
+    return GetRadioMusicAt(&gSaveBlock1Ptr->location, GetCurrLocationDefaultMusic());
+}
+
 void Overworld_ResetMapMusic(void)
 {
     ResetMapMusic();
@@ -1328,6 +1427,7 @@ void Overworld_ResetMapMusic(void)
 void Overworld_PlaySpecialMapMusic(void)
 {
     u16 music = GetCurrLocationDefaultMusic();
+    u16 radioMusic;
 
     if (gDisableMapMusicChangeOnMapLoad == MUSIC_DISABLE_STOP)
     {
@@ -1337,10 +1437,11 @@ void Overworld_PlaySpecialMapMusic(void)
     if (gDisableMapMusicChangeOnMapLoad == MUSIC_DISABLE_KEEP)
         return;
 
-    // Origin Jade: radio song, see gRadioMapMusic in src/event_data.c.
-    if (IS_HNS && gRadioMapMusic != 0)
+    // Origin Jade: the radio, see Overworld_GetRadioMusic.
+    radioMusic = Overworld_GetRadioMusic();
+    if (radioMusic != 0)
     {
-        music = gRadioMapMusic;
+        music = radioMusic;
     }
     else if (music != MUS_ABNORMAL_WEATHER && music != MUS_NONE)
     {
@@ -1380,7 +1481,13 @@ static void TransitionMapMusic(void)
     {
         u16 newMusic = GetWarpDestinationMusic();
         u16 currentMusic = GetCurrentMapMusic();
-        if (newMusic != MUS_ABNORMAL_WEATHER && newMusic != MUS_NONE)
+        u16 radioMusic = GetRadioMusicAt(&sWarpDestination, newMusic);
+        if (radioMusic != 0)
+        {
+            // Origin Jade: the radio keeps playing on the next map, see Overworld_GetRadioMusic.
+            newMusic = radioMusic;
+        }
+        else if (newMusic != MUS_ABNORMAL_WEATHER && newMusic != MUS_NONE)
         {
             if (currentMusic == MUS_UNDERWATER
              || (!gSaveblock3.challengeSettings.surfMusic && currentMusic == (IS_HNS ? MUS_HG_SURF : IS_FRLG ? MUS_RG_SURF : MUS_SURF)))
@@ -1401,8 +1508,13 @@ static void TransitionMapMusic(void)
 void Overworld_ChangeMusicToDefault(void)
 {
     u16 currentMusic = GetCurrentMapMusic();
-    if (currentMusic != GetCurrLocationDefaultMusic())
-        FadeOutAndPlayNewMapMusic(GetCurrLocationDefaultMusic(), 8);
+    // Origin Jade: back to the radio after Surf and after scripted music (fadedefaultbgm).
+    u16 music = Overworld_GetRadioMusic();
+
+    if (music == 0)
+        music = GetCurrLocationDefaultMusic();
+    if (currentMusic != music)
+        FadeOutAndPlayNewMapMusic(music, 8);
 }
 
 void Overworld_ChangeMusicTo(u16 newMusic)
@@ -1425,6 +1537,11 @@ void TryFadeOutOldMapMusic(void)
 {
     u16 currentMusic = GetCurrentMapMusic();
     u16 warpMusic = GetWarpDestinationMusic();
+    u16 radioMusic = GetRadioMusicAt(&sWarpDestination, warpMusic);
+
+    // Origin Jade: no fade out when the radio keeps playing behind the warp.
+    if (radioMusic != 0)
+        warpMusic = radioMusic;
     if (FlagGet(FLAG_DONT_TRANSITION_MUSIC) != TRUE && warpMusic != GetCurrentMapMusic())
     {
         if ((currentMusic == MUS_SURF
@@ -3704,7 +3821,11 @@ static void CreateLinkPlayerSprite(u8 linkPlayerId, enum GameVersion gameVersion
             objEvent->spriteId = CreateObjectGraphicsSprite(GetRSAvatarGraphicsIdByGender(linkGender(objEvent)), SpriteCB_LinkPlayer, 0, 0, 0);
             break;
         case VERSION_EMERALD:
-            objEvent->spriteId = CreateObjectGraphicsSprite(GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, linkGender(objEvent)), SpriteCB_LinkPlayer, 0, 0, 0);
+            // Origin Jade: the local player keeps the chosen character, partners still go by gender.
+            if (linkPlayerId == gLocalLinkPlayerId)
+                objEvent->spriteId = CreateObjectGraphicsSprite(GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_STATE_NORMAL), SpriteCB_LinkPlayer, 0, 0, 0);
+            else
+                objEvent->spriteId = CreateObjectGraphicsSprite(GetRivalAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, linkGender(objEvent)), SpriteCB_LinkPlayer, 0, 0, 0);
             break;
         default:
             break;

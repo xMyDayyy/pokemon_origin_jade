@@ -60,7 +60,9 @@ PalletTown_EventScript_OakRatingScene::
 	goto_if_lt VAR_0x8009, 60, PalletTown_EventScript_NotEnoughMonsForNationalDex
 	msgbox PalletTown_Text_CaughtXImpressiveFollowMe
 	closemessage
-	playbgm MUS_FOLLOW_ME, 0
+	@ With the GB Player Oak gets his own Red/Blue theme; MUS_FOLLOW_ME is the Pewter guide's.
+	call_if_unset FLAG_SYS_GBS_ENABLED, PalletTown_EventScript_PlayFollowMeMusic
+	call_if_set FLAG_SYS_GBS_ENABLED, PalletTown_EventScript_PlayOakMusic
 	applymovement LOCALID_PLAYER, PalletTown_Movement_PlayerWalkToLabFromHouse
 	applymovement LOCALID_PALLET_PROF_OAK, PalletTown_Movement_OakWalkToLabFromHouse
 	waitmovement 0
@@ -78,6 +80,14 @@ PalletTown_EventScript_OakRatingScene::
 	waitstate
 	releaseall
 	end
+
+PalletTown_EventScript_PlayFollowMeMusic::
+	playbgm MUS_FOLLOW_ME, 0
+	return
+
+PalletTown_EventScript_PlayOakMusic::
+	playbgm MUS_RG_OAK, 0
+	return
 
 PalletTown_EventScript_EndOakRatingScene::
 	closemessage

@@ -74,17 +74,8 @@ PokemonLeague_WillsRoom_EventScript_Will::
 	goto PokemonLeague_WillsRoom_EventScript_WillOnDefeat
 
 PokemonLeague_WillsRoom_EventScript_WillRematch::
-	goto_if_unset FLAG_IS_KANTO_CHAMPION, PokemonLeague_WillsRoom_EventScript_WillRematchStandard
-	@ Origin Jade: team 2 after the Johto title, the post-OBC team once Red is beaten.
-	goto_if_set FLAG_DEFEATED_RED, PokemonLeague_WillsRoom_EventScript_WillRematchPostOBC
-
-PokemonLeague_WillsRoom_EventScript_WillRematchStandard::
-	msgbox PokemonLeague_WillsRoom_Text_RematchBefore, MSGBOX_DEFAULT
-	setflag FLAG_TEMP_3
-	setflag FLAG_TEMP_5
-	trainerbattle_no_intro TRAINER_WILL_2_HNS, PokemonLeague_WillsRoom_Text_Beaten
-	goto PokemonLeague_WillsRoom_EventScript_WillOnDefeat
-
+	@ Origin Jade: after the Johto title always the strongest team (POSTOBC),
+	@ levels from the room band (GetLeagueRematchRoom).
 PokemonLeague_WillsRoom_EventScript_WillRematchPostOBC::
 	msgbox PokemonLeague_WillsRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3

@@ -1415,6 +1415,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 30\n"
             "Punkte auffüllt."),
 #else
+            "A mineral water\n"
+            "that restores HP\n"
             "by 30 points."),
 #endif
         #else
@@ -1423,6 +1425,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 50\n"
             "Punkte auffüllt."),
 #else
+            "A mineral water\n"
+            "that restores HP\n"
             "by 50 points."),
 #endif
         #endif
@@ -1454,6 +1458,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 50\n"
             "Punkte auffüllt."),
 #else
+            "A fizzy soda drink\n"
+            "that restores HP\n"
             "by 50 points."),
 #endif
         #else
@@ -1462,6 +1468,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 60\n"
             "Punkte auffüllt."),
 #else
+            "A fizzy soda drink\n"
+            "that restores HP\n"
             "by 60 points."),
 #endif
         #endif
@@ -1493,6 +1501,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 70\n"
             "Punkte auffüllt."),
 #else
+            "A very sweet drink\n"
+            "that restores HP\n"
             "by 70 points."),
 #endif
         #else
@@ -1501,6 +1511,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 80\n"
             "Punkte auffüllt."),
 #else
+            "A very sweet drink\n"
+            "that restores HP\n"
             "by 80 points."),
 #endif
         #endif
@@ -1562,6 +1574,8 @@ const struct ItemInfo gItemsInfo[] =
             "ver, das die KP um\n"
             "60 Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 60 points."),
 #endif
         #else
@@ -1570,6 +1584,8 @@ const struct ItemInfo gItemsInfo[] =
             "ver, das die KP um\n"
             "50 Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 50 points."),
 #endif
         #endif
@@ -1600,6 +1616,8 @@ const struct ItemInfo gItemsInfo[] =
             "KP um 120 Punkte\n"
             "auffüllt."),
 #else
+            "A bitter root\n"
+            "that restores HP\n"
             "by 120 points."),
 #endif
         #else
@@ -1608,6 +1626,8 @@ const struct ItemInfo gItemsInfo[] =
             "KP um 200 Punkte\n"
             "auffüllt."),
 #else
+            "A bitter root\n"
+            "that restores HP\n"
             "by 200 points."),
 #endif
         #endif
@@ -18952,6 +18972,8 @@ const struct ItemInfo gItemsInfo[] =
             "Strahl, Chance\n"
             "auf Frostbrand."),
 #else
+            "Fires an icy cold\n"
+            "beam that may\n"
             "inflict frostbite."),
 #endif
         #else
@@ -18960,6 +18982,8 @@ const struct ItemInfo gItemsInfo[] =
             "Strahl, Chance\n"
             "auf einfrieren."),
 #else
+            "Fires an icy cold\n"
+            "beam that may\n"
             "freeze the foe."),
 #endif
         #endif
@@ -24197,6 +24221,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 60\n"
             "Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 60 points."),
 #endif
         #else
@@ -24205,6 +24231,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 50\n"
             "Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 50 points."),
 #endif
         #endif
@@ -24236,6 +24264,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 120\n"
             "Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 120 points."),
 #endif
         #else
@@ -24244,6 +24274,8 @@ const struct ItemInfo gItemsInfo[] =
             "das die KP um 200\n"
             "Punkte auffüllt."),
 #else
+            "A bitter powder\n"
+            "that restores HP\n"
             "by 200 points."),
 #endif
         #endif

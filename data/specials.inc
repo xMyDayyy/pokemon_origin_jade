@@ -728,3 +728,7 @@ gSpecials::
 	def_special BufferBugContestResult
 	def_special GetPlayerCharacter
 	def_special GetPlayerCharacterGfxId
+	def_special IsRadioPokeFlutePlaying
+	def_special IsBossRematchReady
+	def_special StartBossRematchCooldown
+	def_special BufferBossName

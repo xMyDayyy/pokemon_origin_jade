@@ -2508,13 +2508,13 @@ PalletTown_ProfessorOaksLab_Text_RivalIllCompleteThePokedex::
 
 PalletTown_ProfessorOaksLab_Text_OakKantoDexReward::
 #if GERMAN
-	.string "Eich: Du hast alle Pokémon aus\n"
-	.string "Kanto gefangen!\p"
+	.string "Eich: Dein Kanto-Pokédex ist\n"
+	.string "vollständig! Großartig!\p"
 	.string "Als Dank möchte ich dir\n"
 	.string "das hier geben.$"
 #else
-	.string "OAK: You've caught every POKéMON\n"
-	.string "from KANTO!\p"
+	.string "OAK: Your KANTO POKéDEX is\n"
+	.string "complete! Wonderful!\p"
 	.string "As thanks, I want you to\n"
 	.string "have this.$"
 #endif

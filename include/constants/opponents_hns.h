@@ -442,7 +442,8 @@
 #define TRAINER_JANINE_HNS                            429
 #define TRAINER_BLAINE_HNS                            430
 #define TRAINER_BLUE_HNS                              431
-#define TRAINER_BLUE_2_HNS                            432
+// Unused HnS slot, now Blue's final battle after the Hoenn title.
+#define TRAINER_BLUE_FINAL_HNS                        432
 #define TRAINER_WILL_1_HNS                            433
 #define TRAINER_WILL_2_HNS                            434
 #define TRAINER_BRUNO_1_HNS                           435
@@ -458,6 +459,8 @@
 #define TRAINER_RIVAL_CHIKORITA_3_HNS                 445
 #define TRAINER_RIVAL_CHIKORITA_4_HNS                 446
 #define TRAINER_RIVAL_CHIKORITA_5_HNS                 447
+// Unused HnS slot, now Silver on the Mt. Silver summit (one fixed team for every
+// starter). TRAINER_RIVAL_CYNDAQUIL_6_HNS and TRAINER_RIVAL_TOTODILE_6_HNS are unused again.
 #define TRAINER_RIVAL_CHIKORITA_6_HNS                 448
 #define TRAINER_RIVAL_CHIKORITA_7_HNS                 449
 #define TRAINER_RIVAL_CYNDAQUIL_1_HNS                 450

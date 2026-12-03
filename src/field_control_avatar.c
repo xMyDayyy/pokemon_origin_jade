@@ -21,6 +21,7 @@
 #include "field_poison.h"
 #include "field_screen_effect.h"
 #include "field_specials.h"
+#include "boss_rematch_oj.h"
 #include "fldeff_misc.h"
 #include "follower_npc.h"
 #include "item_menu.h"
@@ -877,6 +878,11 @@ static bool8 TryStartStepCountScript(u16 metatileBehavior)
         if (ShouldDoElmGsBallCall() == TRUE)
         {
             ScriptContext_SetupScript(Common_EventScript_HnsElmGsBallCall);
+            return TRUE;
+        }
+        if (ShouldDoBossRematchCall() == TRUE)
+        {
+            ScriptContext_SetupScript(Common_EventScript_BossRematchCall);
             return TRUE;
         }
 #endif

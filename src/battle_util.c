@@ -8212,6 +8212,11 @@ s32 GetAdjustedDamage(struct BattleContext *ctx, s32 damage)
      || DoesIceFaceBlockMove(ctx->battlerDef, ctx->move))
         return damage; // No damage will be dealt
 
+    // Origin Jade: in the catch tutorial a hit takes at most 3/8 of the max HP.
+    // Wally's Linoone (Hoenn levels) would otherwise faint the Ralts with two Tackles.
+    if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
+        damage = min(damage, max(1, (s32)gBattleMons[ctx->battlerDef].maxHP * 3 / 8));
+
     if (gBattleMons[ctx->battlerDef].hp > damage)
         return damage;
 

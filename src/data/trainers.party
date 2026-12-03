@@ -23350,50 +23350,68 @@ Gender: Male
 Music: Male
 Items: Full Restore / Full Restore / Full Restore / Full Restore
 Double Battle: No
-AI: Basic Trainer
+AI: Smart Trainer / Prediction / HP Aware
 
-Skarmory
+Skarmory @ Rocky Helmet
+Ability: Sturdy
 Level: 100
+Impish Nature
+EVs: 252 HP / 4 Atk / 252 Def
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Spikes
 - Stealth Rock
+- Spikes
 - Roost
 - Brave Bird
 
-Claydol
+Claydol @ Light Clay
+Ability: Levitate
 Level: 100
+Bold Nature
+EVs: 252 HP / 252 Def / 4 SpA
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
-- Earthquake
+- Reflect
+- Light Screen
+- Earth Power
 - Psychic
-- Ice Beam
-- Shadow Ball
 
-Aggron
+Aggron @ Assault Vest
+Ability: Rock Head
 Level: 100
+Adamant Nature
+EVs: 252 HP / 252 Atk / 4 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 - Head Smash
-- Iron Head
+- Heavy Slam
 - Earthquake
-- Autotomize
+- Ice Punch
 
-Cradily
+Cradily @ Leftovers
+Ability: Storm Drain
 Level: 100
+Careful Nature
+EVs: 252 HP / 4 Atk / 252 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 - Curse
 - Recover
-- Rock Slide
+- Stone Edge
 - Earthquake
 
-Armaldo
+Armaldo @ Lum Berry
+Ability: Battle Armor
 Level: 100
+Adamant Nature
+EVs: 252 HP / 252 Atk / 4 SpD
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 - Swords Dance
 - X-Scissor
-- Rock Blast
+- Stone Edge
 - Earthquake
 
-Metagross @ Sitrus Berry
+Metagross @ Life Orb
+Ability: Clear Body
 Level: 100
+Jolly Nature
+EVs: 4 HP / 252 Atk / 252 Spe
 IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
 - Meteor Mash
 - Earthquake

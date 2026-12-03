@@ -1,6 +1,8 @@
 #include "global.h"
 #include "event_data.h"
 #include "pokedex.h"
+#include "sound.h"
+#include "constants/songs.h"
 
 #define SPECIAL_FLAGS_SIZE  (NUM_SPECIAL_FLAGS / 8)  // 8 flags per byte
 #define TEMP_FLAGS_SIZE     (NUM_TEMP_FLAGS / 8)
@@ -26,9 +28,6 @@ EWRAM_DATA u16 gSpecialVar_MonBoxId = 0;
 EWRAM_DATA u16 gSpecialVar_MonBoxPos = 0;
 EWRAM_DATA u16 gSpecialVar_Unused_0x8014 = 0;
 EWRAM_DATA static u8 sSpecialFlags[SPECIAL_FLAGS_SIZE] = {0};
-// Origin Jade: song the PokeGear radio keeps playing on the current map
-// (0 = none). Reset on every map change, not saved.
-EWRAM_DATA u16 gRadioMapMusic = 0;
 
 #if TESTING
 #define TEST_FLAGS_SIZE     1
@@ -79,7 +78,43 @@ void ClearTempFieldEventData(void)
     FlagClear(FLAG_SYS_USE_STRENGTH);
     FlagClear(FLAG_SYS_CTRL_OBJ_DELETE);
     FlagClear(FLAG_NURSE_UNION_ROOM_REMINDER);
-    gRadioMapMusic = 0;
+}
+
+// Origin Jade: song of the PokeCom radio station the player tuned in, 0 = radio off.
+// Kept in VAR_RADIO_MUSIC, so it survives map changes, saving and loading; where it
+// plays and where map music wins is decided by Overworld_GetRadioMusic (overworld.c).
+u16 GetRadioStationMusic(void)
+{
+    u16 song = VarGet(VAR_RADIO_MUSIC);
+
+    switch (song)
+    {
+    case MUS_HG_RADIO_OAK:
+    case MUS_HG_RADIO_MARCH:
+    case MUS_HG_RADIO_LULLABY:
+    case MUS_HG_RADIO_JINGLE:
+    case MUS_HG_RADIO_BUENA:
+    case MUS_HG_RADIO_UNOWN:
+    case MUS_HG_RADIO_POKE_FLUTE:
+    case MUS_HG_RADIO_ROCKET:
+    case MUS_HG_ROCKET_TAKEOVER:
+        return song;
+    default:
+        return 0;
+    }
+}
+
+// Origin Jade: TRUE while the radio plays this song right now. Battles, scripted music
+// and the maps that keep their own music (gyms, league...) pause it, and so its effects.
+bool32 IsRadioMusicPlaying(u16 song)
+{
+    return song != 0 && GetRadioStationMusic() == song && GetCurrentMapMusic() == song;
+}
+
+// Special: the Poke Flute channel wakes the sleeping Snorlax (Route 12 and 16).
+bool8 IsRadioPokeFlutePlaying(void)
+{
+    return IsRadioMusicPlaying(MUS_HG_RADIO_POKE_FLUTE);
 }
 
 void ClearDailyFlags(void)

@@ -819,6 +819,47 @@ gSongTable::
 dummy_song_header:
 	.byte 0, 0, 0, 0
 gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGSS instead of being from Crystal.
+	@ Pokemon Red/Blue (Gen 1) music for Kanto, converted from pret/pokered by pokered2gbs.py.
+	@ Listed first: GetSong takes the first match.
+	song_gbs MUS_RG_PALLET, gbs_rb_pallettown_Header, 0, 0
+	song_gbs MUS_RG_SLOW_PALLET, gbs_rb_pallettown_Header, 0, 0
+	song_gbs MUS_RG_OAK_LAB, gbs_rb_oakslab_Header, 0, 0
+	song_gbs MUS_RG_OAK, gbs_rb_meetprofoak_Header, 0, 0
+	song_gbs MUS_RG_ROUTE1, gbs_rb_routes1_Header, 0, 0
+	song_gbs MUS_RG_ROUTE24, gbs_rb_routes2_Header, 0, 0
+	song_gbs MUS_RG_ROUTE3, gbs_rb_routes3_Header, 0, 0
+	song_gbs MUS_RG_ROUTE11, gbs_rb_routes4_Header, 0, 0
+	song_gbs MUS_RG_PEWTER, gbs_rb_cities1_Header, 0, 0
+	song_gbs MUS_RG_FUCHSIA, gbs_rb_cities2_Header, 0, 0
+	song_gbs MUS_RG_VERMILLION, gbs_rb_vermilion_Header, 0, 0
+	song_gbs MUS_RG_LAVENDER, gbs_rb_lavender_Header, 0, 0
+	song_gbs MUS_RG_CELADON, gbs_rb_celadon_Header, 0, 0
+	song_gbs MUS_RG_CINNABAR, gbs_rb_cinnabar_Header, 0, 0
+	song_gbs MUS_RG_VIRIDIAN_FOREST, gbs_rb_dungeon2_Header, 0, 0
+	song_gbs MUS_RG_MT_MOON, gbs_rb_dungeon3_Header, 0, 0
+	song_gbs MUS_RG_ROCKET_HIDEOUT, gbs_rb_dungeon1_Header, 0, 0
+	song_gbs MUS_RG_POKE_MANSION, gbs_rb_cinnabarmansion_Header, 0, 0
+	song_gbs MUS_RG_SILPH, gbs_rb_silphco_Header, 0, 0
+	song_gbs MUS_RG_SS_ANNE, gbs_rb_ssanne_Header, 0, 0
+	song_gbs MUS_RG_GAME_CORNER, gbs_rb_gamecorner_Header, 0, 0
+	song_gbs MUS_RG_POKE_CENTER, gbs_rb_pokecenter_Header, 0, 0
+	song_gbs MUS_RG_GYM, gbs_rb_gym_Header, 0, 0
+	song_gbs MUS_RG_VICTORY_ROAD, gbs_rb_indigoplateau_Header, 0, 0
+	song_gbs MUS_RG_UNION_ROOM, gbs_rb_celadon_Header, 0, 0
+	song_gbs MUS_RG_HALL_OF_FAME, gbs_rb_halloffame_Header, 0, 0
+	song_gbs MUS_RG_CREDITS, gbs_rb_credits_Header, 0, 0
+	song_gbs MUS_RG_TITLE, gbs_rb_titlescreen_Header, 0, 0
+	song_gbs MUS_RG_INTRO_FIGHT, gbs_rb_introbattle_Header, 0, 0
+	song_gbs MUS_RG_JIGGLYPUFF, gbs_rb_jigglypuffsong_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_RIVAL, gbs_rb_meetrival_Header, 0, 0
+	song_gbs MUS_RG_RIVAL_EXIT, gbs_rb_meetrival_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_ROCKET, gbs_rb_meeteviltrainer_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_BOY, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_RG_ENCOUNTER_GIRL, gbs_rb_meetfemaletrainer_Header, 0, 0
+	song_gbs MUS_RG_VS_GYM_LEADER, gbs_rb_gymleaderbattle_Header, 0, 0
+	song_gbs MUS_RG_VS_CHAMPION, gbs_rb_finalbattle_Header, 0, 0
+	song_gbs MUS_RG_VS_MEWTWO, gbs_rb_wildbattle_Header, 0, 0
+
 	
 	@song_gbs SE_SELECT, gbs_sfx_readtext_Header, 2, 2
 
@@ -907,6 +948,9 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 	song_gbs MUS_HG_ROUTE47, gbs_hg_route47_Header, 0, 0	@ R47, R48, Cliff Edge Cave & Gate, & Embedded Tower
 	
 	@ ---------------------------------- @
+
+	@ Kanto (Origin Jade): the MUS_RG_* ids of the FRLG maps and scripts play the Red/Blue
+	@ music listed at the top of this table.
 
 	@ Battle Frontier
 	song_gbs MUS_LILYCOVE_MUSEUM, gbs_mus_lilycove_museum_Header, 0, 0	@ Location - Battle Frontier Ranking Hall TODO: GBS CONVERSION
@@ -1073,7 +1117,6 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 	song_gbs MUS_VS_KYOGRE_GROUDON, gbs_suicunebattle_Header, 0, 0	@ Wild (not static) encounters with Kyogre and Groudon TODO: GBS CONVERSION
 	song_gbs MUS_VS_MEW, gbs_suicunebattle_Header, 0, 0	@ BGM for static Mew Encounter TODO: GBS CONVERSION
 	song_gbs MUS_RG_VS_DEOXYS, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Deoxys Encounter TODO: GBS CONVERSION
-	song_gbs MUS_RG_VS_MEWTWO, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Mewtwo Encounter TODO: GBS CONVERSION
 	song_gbs MUS_RG_VS_LEGEND, gbs_suicunebattle_Header, 0, 0	@ BGM for Static Articuno, Zapdos, Moltres, Latios, & Latias Encounter TODO: GBS CONVERSION
 
 	@ ---------------------------------- @
@@ -1088,10 +1131,8 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 
 	@ BGM for Various Locations
 	song_gbs MUS_HG_POKE_CENTER, gbs_pokemoncenter_Header, 0, 0	@ Johto Pokémon Center BGM TODO: Kanto should technically be this
-	song_gbs MUS_RG_POKE_CENTER, gbs_pokemoncenter_Header, 0, 0	@ Kanto Pokémon Center BGM 
 	song_gbs MUS_HG_POKE_MART, gbs_hg_poke_mart_Header, 0, 0 @ Poké Mart BGM TODO: GBS CONVERSION
 	song_gbs MUS_HG_GYM, gbs_gym_Header, 0, 0	@ Johto Gym BGM TODO: Kanto should technically be this
-	song_gbs MUS_RG_GYM, gbs_gym_Header, 0, 0	@ Kanto Gym BGM 
 	song_gbs MUS_HG_ELM_LAB, gbs_elmslab_Header, 0, 0	@ Professor Elm's Labratory BGM
 	song_gbs MUS_HG_OAK, gbs_profoak_Header, 0, 0	@ Professor Oak's Labratory, Professor Oak events in Olivine Port & Mr. Pokémon's House
 	song_gbs MUS_HG_DANCE_THEATER, gbs_dancinghall_Header, 0, 0	@ Ecruteak City Dance Theather & Saffron Dojo VIP Area
@@ -1174,4 +1215,61 @@ gGBSSongTable:: @ "gbs_hg_" tracks are new tracks that were transcribed from HGS
 	@ ----------------------------------------------------------------------------------------
 
 
+	.4byte 0xFFFFFFFF
+
+	@ Origin Jade: Red/Blue (Gen 1) music for song ids that other regions play too.
+	@ GetSong (src/m4a.c) reads this table first, but only while the player is in Kanto.
+	.align 2
+gGBSSongTableKanto::
+	song_gbs MUS_HG_VS_TRAINER_KANTO, gbs_rb_trainerbattle_Header, 0, 0
+	song_gbs MUS_HG_VS_WILD_KANTO, gbs_rb_wildbattle_Header, 0, 0
+	song_gbs MUS_RG_VS_LEGEND, gbs_rb_wildbattle_Header, 0, 0
+	@ HnS battle themes heard in Kanto. Red/Blue has no own rival or Rocket theme, both
+	@ battles play the trainer theme there. The Johto League on the Indigo Plateau keeps
+	@ Gold/Silver (IsGen1MusicArea).
+	song_gbs MUS_HG_VS_GYM_LEADER_KANTO, gbs_rb_gymleaderbattle_Header, 0, 0	@ leader rematches, Blue's final battle
+	song_gbs MUS_HG_VS_CHAMPION, gbs_rb_finalbattle_Header, 0, 0
+	song_gbs MUS_HG_VS_RIVAL, gbs_rb_trainerbattle_Header, 0, 0
+	song_gbs MUS_HG_VS_ROCKET, gbs_rb_trainerbattle_Header, 0, 0
+	song_gbs MUS_HG_VICTORY_TRAINER, gbs_rb_defeatedtrainer_Header, 0, 0
+	song_gbs MUS_HG_VICTORY_WILD, gbs_rb_defeatedwildmon_Header, 0, 0
+	song_gbs MUS_HG_VICTORY_GYM_LEADER, gbs_rb_defeatedgymleader_Header, 0, 0
+	song_gbs MUS_VICTORY_GYM_LEADER, gbs_rb_cities1slow_Header, 0, 0
+	song_gbs MUS_HG_SURF, gbs_rb_surfing_Header, 0, 0
+	song_gbs MUS_HG_CYCLING, gbs_rb_bikeriding_Header, 0, 0
+	song_gbs MUS_FOLLOW_ME, gbs_rb_museumguy_Header, 0, 0
+	song_gbs MUS_EVOLUTION, gbs_rb_safarizone_Header, 0, 0
+	song_gbs MUS_SAFARI_ZONE, gbs_rb_safarizone_Header, 0, 0
+	song_gbs MUS_HG_SAFARI_ZONE_GATE, gbs_rb_safarizone_Header, 0, 0
+	song_gbs MUS_HG_VERMILION, gbs_rb_ssanne_Header, 0, 0
+	song_gbs MUS_HG_GOLDENROD, gbs_rb_cities1_Header, 0, 0
+	song_gbs MUS_RG_POKE_TOWER, gbs_rb_pokemontower_Header, 0, 0	@ also New Sinjoh (Hisui), which keeps the GBA track
+	song_gbs MUS_POKE_CENTER, gbs_rb_pokecenter_Header, 0, 0
+	song_gbs MUS_CREDITS, gbs_rb_credits_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_MALE, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_INTENSE, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_COOL, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_HIKER, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_SWIMMER, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_ELITE_FOUR, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_RICH, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_INTERVIEWER, gbs_rb_meetmaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_FEMALE, gbs_rb_meetfemaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_GIRL, gbs_rb_meetfemaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_TWINS, gbs_rb_meetfemaletrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_SUSPICIOUS, gbs_rb_meeteviltrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_AQUA, gbs_rb_meeteviltrainer_Header, 0, 0
+	song_gbs MUS_ENCOUNTER_MAGMA, gbs_rb_meeteviltrainer_Header, 0, 0
+	@ Red/Blue fanfares (tools/pokered2gbs.py --fanfares). sFanfaresGen1Kanto in src/sound.c
+	@ waits as long as these play. Gen 1 plays a get item jingle for TMs and badges have no
+	@ fixed jingle there, so MUS_HG_OBTAIN_BADGE stays the Crystal one.
+	song_gbs MUS_HG_LEVEL_UP, gbs_rb_sfx_levelup_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_ITEM, gbs_rb_sfx_getitem1_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_TMHM, gbs_rb_sfx_getitem1_Header, 2, 2
+	song_gbs MUS_HG_OBTAIN_KEY_ITEM, gbs_rb_sfx_getkeyitem_Header, 2, 2
+	song_gbs MUS_HG_HEAL, gbs_rb_pkmnhealed_Header, 2, 2
+	song_gbs MUS_RG_POKE_FLUTE, gbs_rb_sfx_pokeflute_Header, 2, 2
+	song_gbs MUS_RG_DEX_RATING, gbs_rb_sfx_pokedexrating_Header, 2, 2
+	song_gbs MUS_HG_EVOLVED, gbs_rb_sfx_caughtmon_Header, 2, 2	@ the catch jingle (battle_anim_throw.c)
+	song_gbs MUS_EVOLVED, gbs_rb_sfx_getitem2_Header, 2, 2	@ evolution done (Gen 1 plays get item 2)
 	.4byte 0xFFFFFFFF

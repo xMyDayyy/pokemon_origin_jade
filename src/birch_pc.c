@@ -60,7 +60,8 @@ const u8 *GetPokedexRatingText(u32 count)
     {
         j = RegionalToNationalOrder(i + 1);
         k = NationalPokedexNumToSpecies(j);
-        // Origin Jade: Johto's Hoenn species (Azurill, Wynaut) are not needed.
+        // Origin Jade: Hoenn species in the Johto Pokedex are not needed (none since
+        // Azurill and Wynaut count to Johto: they hatch there, see region_rule_oj.c).
         if (GetSpeciesRegion(k) == REGION_HOENN)
         {
             if (GetSetPokedexFlag(j, FLAG_GET_CAUGHT))
@@ -339,8 +340,8 @@ static const u8 *GetProfOaksRatingMessageByCount(u16 count)
         return PokedexRating_Text_LessThan140;
 
 #if IS_HNS
-    // Origin Jade: complete with the 151 but Mew.
-    if (count < NATIONAL_DEX_MEW - 1)
+    // Origin Jade: complete by the rule of Oak's reward, the whole Kanto block but Mew.
+    if (!HasAllKantoMons())
 #else
     if (count < KANTO_DEX_COUNT - 1)
 #endif

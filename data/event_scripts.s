@@ -6,6 +6,7 @@
 #include "constants/hoenn_licenses.h"
 #include "constants/johto_permits.h"
 #include "constants/legendaries_oj.h"
+#include "constants/boss_rematch_oj.h"
 #include "constants/apprentice.h"
 #include "constants/apricorn_tree.h"
 #include "constants/battle.h"
@@ -2296,6 +2297,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/battle_frontier.inc"
 	.include "data/scripts/apricorn_tree.inc"
 	.include "data/scripts/hoenn_arrival.inc"
+	.include "data/scripts/boss_rematch_oj.inc"
 	
 
 .if IS_HNS

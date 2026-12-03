@@ -3392,7 +3392,9 @@ u8 FldEff_UseSurf(void)
     if (!gSaveblock3.challengeSettings.surfMusic)
     {
         Overworld_ClearSavedMusic();
-        Overworld_ChangeMusicTo(IS_HNS ? MUS_HG_SURF : IS_FRLG ? MUS_RG_SURF : MUS_SURF);
+        // Origin Jade: a playing radio station stays on (Overworld_GetRadioMusic).
+        if (Overworld_GetRadioMusic() == 0)
+            Overworld_ChangeMusicTo(IS_HNS ? MUS_HG_SURF : IS_FRLG ? MUS_RG_SURF : MUS_SURF);
     }
     return FALSE;
 }

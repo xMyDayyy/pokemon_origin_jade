@@ -32,10 +32,22 @@ Route16_EventScript_Snorlax::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_POKE_FLUTE, Route16_EventScript_SnorlaxNoPokeFlute
+	@ Origin Jade: the Poke Flute item only exists in older saves, the radio channel replaces it.
+	checkitem ITEM_POKE_FLUTE
+	goto_if_eq VAR_RESULT, TRUE, Route16_EventScript_SnorlaxPokeFluteItem
+	specialvar VAR_RESULT, IsRadioPokeFlutePlaying
+	goto_if_eq VAR_RESULT, FALSE, Route16_EventScript_SnorlaxNeedsMusic
+	msgbox Text_WantToUseRadioPokeFlute, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route16_EventScript_DontUsePokeFlute
+	call EventScript_AwakenSnorlaxWithRadio
+	goto Route16_EventScript_SnorlaxBattle
+
+Route16_EventScript_SnorlaxPokeFluteItem::
 	msgbox Text_WantToUsePokeFlute, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route16_EventScript_DontUsePokeFlute
 	call EventScript_AwakenSnorlax
-	setwildbattle SPECIES_SNORLAX, 35
+Route16_EventScript_SnorlaxBattle::
+	setwildbattle SPECIES_SNORLAX, 19
 	waitse
 	playmoncry SPECIES_SNORLAX, CRY_MODE_ENCOUNTER
 	delay 40
@@ -62,6 +74,12 @@ Route16_EventScript_FoughtSnorlax::
 
 Route16_EventScript_SnorlaxNoPokeFlute::
 	msgbox Route16_Text_MonSprawledOutInSlumber
+	release
+	end
+
+Route16_EventScript_SnorlaxNeedsMusic::
+	msgbox Route16_Text_MonSprawledOutInSlumber
+	msgbox Text_SnorlaxNeedsPokeFluteMusic
 	release
 	end
 

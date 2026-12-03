@@ -107,6 +107,11 @@ static void RegionMap_SetBG2XAndBG2Y(s16 x, s16 y);
 static void InitMapBasedOnPlayerLocation(void);
 static void RegionMap_InitializeStateBasedOnSSTidalLocation(void);
 static u8 GetMapsecType(mapsec_u16_t mapSecId);
+static u8 GetMapsecTypeAtCursor(mapsec_u16_t mapSecId);
+#if IS_HNS
+static bool32 HasAllKantoBadges(void);
+#endif
+static bool32 IsFlyLocationUnlocked(u32 i);
 static mapsec_u16_t CorrectSpecialMapSecId_Internal(mapsec_u16_t mapSecId);
 static mapsec_u16_t GetTerraOrMarineCaveMapSecId(void);
 static void GetMarineCaveCoords(u16 *x, u16 *y);
@@ -1678,7 +1683,7 @@ bool8 LoadRegionMapGfx(void)
         sRegionMap->playerIconSpritePosX = sRegionMap->cursorPosX;
         sRegionMap->playerIconSpritePosY = sRegionMap->cursorPosY;
         sRegionMap->mapSecId = CorrectSpecialMapSecId_Internal(sRegionMap->mapSecId);
-        sRegionMap->mapSecType = GetMapsecType(sRegionMap->mapSecId);
+        sRegionMap->mapSecType = GetMapsecTypeAtCursor(sRegionMap->mapSecId);
         GetMapName(sRegionMap->mapSecName, sRegionMap->mapSecId, MAP_NAME_LENGTH);
         break;
     case 6:
@@ -1842,7 +1847,7 @@ static u8 MoveRegionMapCursor_Full(void)
     }
 
     mapSecId = GetMapSecIdAt(sRegionMap->cursorPosX, sRegionMap->cursorPosY);
-    sRegionMap->mapSecType = GetMapsecType(mapSecId);
+    sRegionMap->mapSecType = GetMapsecTypeAtCursor(mapSecId);
     if (mapSecId != sRegionMap->mapSecId)
     {
         sRegionMap->mapSecId = mapSecId;
@@ -1919,7 +1924,7 @@ static u8 MoveRegionMapCursor_Zoomed(void)
             sRegionMap->zoomedCursorPosX = x;
             sRegionMap->zoomedCursorPosY = y;
             mapSecId = GetMapSecIdAt(x, y);
-            sRegionMap->mapSecType = GetMapsecType(mapSecId);
+            sRegionMap->mapSecType = GetMapsecTypeAtCursor(mapSecId);
             if (mapSecId != sRegionMap->mapSecId)
             {
                 sRegionMap->mapSecId = mapSecId;
@@ -2186,7 +2191,7 @@ static u8 SwitchViewInputCallback(void)
             TryCreateRedOutlineFlyDestIcons();
         }
         sRegionMap->mapSecId = CorrectSpecialMapSecId_Internal(GetMapSecIdAt(sRegionMap->cursorPosX, sRegionMap->cursorPosY));
-        sRegionMap->mapSecType = GetMapsecType(sRegionMap->mapSecId);
+        sRegionMap->mapSecType = GetMapsecTypeAtCursor(sRegionMap->mapSecId);
         GetMapName(sRegionMap->mapSecName, sRegionMap->mapSecId, MAP_NAME_LENGTH);
         GetPositionOfCursorWithinMapSec();
         sRegionMap->inputCallback = ProcessRegionMapInput_Full;
@@ -2635,6 +2640,9 @@ static u8 GetMapsecType(mapsec_u16_t mapSecId)
         return FlagGet(FLAG_WORLD_MAP_ROUTE10_POKEMON_CENTER_1F) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
     case MAPSEC_ROUTE_4:
         return FlagGet(FLAG_WORLD_MAP_ROUTE4_POKEMON_CENTER_1F) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
+    case MAPSEC_ROUTE_23:
+        // Fly target in front of the Reception Gate on the Kanto map only.
+        return (GetViewedRegionMapType() == REGION_MAP_KANTO && HasAllKantoBadges()) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_ROUTE;
 #endif
 #if !IS_HNS
         return FlagGet(FLAG_WORLD_MAP_ONE_ISLAND) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
@@ -3327,6 +3335,7 @@ struct FlyLocation
     enum RegionMapType regionMapType;
     u16 flag;
     u16 mapsec;
+    u8 iconRow; // row of the icon inside a taller section
 };
 
 static const struct FlyLocation sFlyLocations[] =
@@ -3558,9 +3567,78 @@ static const struct FlyLocation sFlyLocations[] =
     { .regionMapType = REGION_MAP_JK, .mapsec = MAPSEC_CINNABAR_ISLAND, .flag = FLAG_WORLD_MAP_CINNABAR_ISLAND },
     { .regionMapType = REGION_MAP_JK, .mapsec = MAPSEC_ROUTE_4, .flag = FLAG_WORLD_MAP_ROUTE4_POKEMON_CENTER_1F },
     { .regionMapType = REGION_MAP_JK, .mapsec = MAPSEC_ROUTE_10, .flag = FLAG_WORLD_MAP_ROUTE10_POKEMON_CENTER_1F },
+    // Kanto map only: Route 23 in front of the Reception Gate, the south end of Route 23.
+    // Unlocked by all eight Kanto badges (see HasAllKantoBadges). The combined map has Route 26 instead.
+    { .regionMapType = REGION_MAP_KANTO, .mapsec = MAPSEC_ROUTE_23, .flag = FLAG_BADGE08_GET, .iconRow = 3 },
 #endif
 };
 
+
+#if IS_HNS
+// The Reception Gate north exit to Route 23 needs all eight Kanto badges,
+// the Route 22 guard before it the Earth Badge.
+static bool32 HasAllKantoBadges(void)
+{
+    u32 i;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (!FlagGet(FLAG_BADGE01_GET + i))
+            return FALSE;
+    }
+    return TRUE;
+}
+#endif
+
+static bool32 IsFlyLocationUnlocked(u32 i)
+{
+#if IS_HNS
+    if (sFlyLocations[i].mapsec == MAPSEC_ROUTE_23)
+        return HasAllKantoBadges();
+#endif
+    return FlagGet(sFlyLocations[i].flag);
+}
+
+// Cursor tiles covered by the fly icon of sFlyLocations[i]: the top left tile of
+// its section, two tiles for a section two tiles wide or high.
+static void GetFlyDestIconTiles(u32 i, u16 *x, u16 *y, u16 *width, u16 *height)
+{
+    u16 secWidth;
+    u16 secHeight;
+
+    GetMapSecDimensions(sFlyLocations[i].mapsec, x, y, &secWidth, &secHeight);
+    *x += MAPCURSOR_X_MIN;
+    *y += MAPCURSOR_Y_MIN + sFlyLocations[i].iconRow;
+    *width = (secWidth == 2) ? 2 : 1;
+    *height = (secWidth != 2 && secHeight == 2) ? 2 : 1;
+}
+
+// A section with a fly icon on the shown map is only a fly target on the icon
+// itself, so a long route such as Route 26 does not fly from every tile.
+static u8 GetMapsecTypeAtCursor(mapsec_u16_t mapSecId)
+{
+    enum RegionMapType regionMapType = GetViewedRegionMapType();
+    u8 type = GetMapsecType(mapSecId);
+    u16 cursorX = sRegionMap->zoomed ? sRegionMap->zoomedCursorPosX : sRegionMap->cursorPosX;
+    u16 cursorY = sRegionMap->zoomed ? sRegionMap->zoomedCursorPosY : sRegionMap->cursorPosY;
+    u16 x, y, width, height;
+    u32 i;
+
+    if (type != MAPSECTYPE_CITY_CANFLY)
+        return type;
+
+    for (i = 0; i < ARRAY_COUNT(sFlyLocations); i++)
+    {
+        if (sFlyLocations[i].regionMapType != regionMapType || sFlyLocations[i].mapsec != mapSecId)
+            continue;
+
+        GetFlyDestIconTiles(i, &x, &y, &width, &height);
+        if (cursorX >= x && cursorX < x + width && cursorY >= y && cursorY < y + height)
+            return type;
+        return MAPSECTYPE_ROUTE;
+    }
+    return type;
+}
 
 // Sprite data for SpriteCB_FlyDestIcon
 #define sIconMapSec   data[0]
@@ -3572,6 +3650,7 @@ static bool32 UseBlueFlyDestIcon(u32 mapSecId)
 {
 #if IS_HNS
     // Origin Jade: every fly destination without a gym. Indigo Plateau counts as a gym.
+    // The Kanto map marks Route 4 and Route 10 by their Pokemon Center sections.
     switch (mapSecId)
     {
     case MAPSEC_CHERRYGROVE_CITY:
@@ -3581,8 +3660,11 @@ static bool32 UseBlueFlyDestIcon(u32 mapSecId)
     case MAPSEC_NEW_BARK_TOWN:
     case MAPSEC_PALLET_TOWN:
     case MAPSEC_ROUTE_10:
+    case MAPSEC_ROUTE_10_POKECENTER:
+    case MAPSEC_ROUTE_23:
     case MAPSEC_ROUTE_26:
     case MAPSEC_ROUTE_4:
+    case MAPSEC_ROUTE_4_POKECENTER:
     case MAPSEC_SAFARI_ZONE_GATE:
         return TRUE;
     default:
@@ -3611,9 +3693,9 @@ static void CreateFlyDestIcons(void)
         if (sFlyLocations[i].regionMapType != regionMapType)
             continue;
 
-        GetMapSecDimensions(sFlyLocations[i].mapsec, &x, &y, &width, &height);
-        x = (x + MAPCURSOR_X_MIN) * 8 + 4;
-        y = (y + MAPCURSOR_Y_MIN) * 8 + 4;
+        GetFlyDestIconTiles(i, &x, &y, &width, &height);
+        x = x * 8 + 4;
+        y = y * 8 + 4;
 
         if (width == 2)
             shape = SPRITE_SHAPE(16x8);
@@ -3628,7 +3710,7 @@ static void CreateFlyDestIcons(void)
         {
             gSprites[spriteId].oam.shape = shape;
 
-            if (FlagGet(sFlyLocations[i].flag))
+            if (IsFlyLocationUnlocked(i))
                 gSprites[spriteId].callback = SpriteCB_FlyDestIcon;
             else
                 shape += 3;
@@ -3823,6 +3905,15 @@ u32 FilterFlyDestination(struct RegionMap* regionMap)
 void SetFlyDestination(struct RegionMap* regionMap)
 {
     u32 flyDestination = FilterFlyDestination(regionMap);
+
+#if IS_HNS
+    // Route 23 in front of the Reception Gate door.
+    if (regionMap->mapSecId == MAPSEC_ROUTE_23)
+    {
+        SetWarpDestinationToCoords(MAP_GROUP(MAP_ROUTE23), MAP_NUM(MAP_ROUTE23), 8, 144);
+        return;
+    }
+#endif
 
     if (flyDestination != WARP_ID_NONE)
         SetWarpDestinationToHealLocation(flyDestination);

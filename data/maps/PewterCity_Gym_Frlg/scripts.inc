@@ -18,21 +18,18 @@ PewterCity_Gym_EventScript_CheckBrockRematch::
 	end
 
 @ Rematch after the Kanto title: as often as the player likes, money only.
-@ After the Johto title the POSTOBC team. Level band: FLAG_TEMP_KANTO_LEADER_REMATCH.
+@ After the Johto title the POSTOBC team. Level band: IsLeaderRematchBattle (leader class).
 PewterCity_Gym_EventScript_BrockRematch::
 	msgbox PewterCity_Gym_Text_BrockRematch, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, JohtoGym_EventScript_RematchDeclined
 	closemessage
-	setflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	goto_if_set FLAG_IS_JOHTO_CHAMPION, PewterCity_Gym_EventScript_BrockRematchPostJohto
 	trainerbattle_no_intro TRAINER_BROCK_HNS, PewterCity_Gym_Text_BrockRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 
 PewterCity_Gym_EventScript_BrockRematchPostJohto::
 	trainerbattle_no_intro TRAINER_BROCK_POSTOBC_HNS, PewterCity_Gym_Text_BrockRematchDefeat
-	clearflag FLAG_TEMP_KANTO_LEADER_REMATCH
 	release
 	end
 

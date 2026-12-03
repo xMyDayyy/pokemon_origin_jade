@@ -17,9 +17,10 @@ uses it: SEPARATE_OBTAINABLE_DEX), in blocks marked // Kanto, // Johto and
 earlier one, so seeing it before a later region is unlocked does not let
 the list jump into a later block.
 
-Species regions follow GetSpeciesRegion (src/region_rule_oj.c): national
-numbers 1-151 Kanto, 152-251 Johto, 252-386 Hoenn, higher numbers from its
-table sLaterSpeciesRegions (anything else: Hoenn). National numbers come
+Species regions follow GetSpeciesRegion (src/region_rule_oj.c): first its
+table sLaterSpeciesRegions (Azurill and Wynaut: Johto, the enabled numbers
+above 386), then national numbers 1-151 Kanto, 152-251 Johto, 252-386 Hoenn
+(anything else: Hoenn). National numbers come
 from the species info (.natDexNum) and include/constants/pokedex.h.
 
 Tables: src/data/wild_encounters.json, day and night, all encounter types,
@@ -146,13 +147,15 @@ class SpeciesRegions:
         return self.region_of_number(num)
 
     def region_of_number(self, num):
+        if num in self.later:
+            return self.later[num]
         if num <= self.mew:
             return "Kanto"
         if num <= self.celebi:
             return "Johto"
         if num <= self.deoxys:
             return "Hoenn"
-        return self.later.get(num, "Hoenn")
+        return "Hoenn"
 
 
 def load_maps():

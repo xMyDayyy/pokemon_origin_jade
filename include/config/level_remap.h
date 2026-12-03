@@ -41,19 +41,28 @@
 #define REMAP_JOHTO_ENTRY_MIN        38
 
 // =====================================================================
-// Phone rematch level band (all regions)
+// Rematch level band (all regions)
 //
-// PokeCom rematches (trainerbattle_rematch) against normal gRematchTable trainers
-// (not Wally, leaders, Elite Four): the team's highest fixed level (the ace) is
-// set to clamp(ace, P - REMATCH_BAND_BELOW, P - REMATCH_BAND_ABOVE), the others keep
-// their distance to it (2..100).
-// The in-gym rematches of the eight Kanto leaders and the first battles of Janine
-// and Blue (FLAG_TEMP_KANTO_LEADER_REMATCH) are meant to be a challenge: their ace
-// goes to clamp(ace, P + LEADER_REMATCH_BAND_LOW, P + LEADER_REMATCH_BAND_HIGH).
-// Which team comes still depends on the badges (Kanto leaders: on the Johto title).
-// The Johto league rematch teams (Elite Four and Lance _2 and POSTOBC) and Red
-// (IsLeagueRematchBattle) get only a floor: their ace is at least
-// P + LEAGUE_REMATCH_BAND_LOW, a higher fixed level stays.
+// Every rematch follows the progress step P, so the player can always come back to
+// rematches to level up. The team's highest fixed level (the ace) is clamped into a
+// band around P, every other Pokemon keeps its distance to the ace (2..100).
+// Phone rematches (trainerbattle_rematch) against normal gRematchTable trainers (not
+// Wally, leaders, Elite Four, IsNormalPhoneRematchBattle):
+//   ace = clamp(ace, P - REMATCH_BAND_BELOW, P - REMATCH_BAND_ABOVE).
+//   With 3 and 0 the player's ace is at most 3 levels above the foe, so the soft
+//   experience rule (REMAP_EXP_SOFT_ABOVE) does not cut the experience.
+// Gym leader rematches of all regions (IsLeaderRematchBattle: HnS Kanto leaders incl.
+// Janine's and Blue's first battle, Johto _2 and POSTOBC teams, Hoenn tiers Roxanne 2
+// to Juan 5):
+//   ace = clamp(ace, P + LEADER_REMATCH_BAND_LOW, P + LEADER_REMATCH_BAND_HIGH).
+// Elite Four and champion rematches (GetLeagueRematchRoom) step up from room to room,
+// the ace is set to a fixed level per room:
+//   ace = P + LEAGUE_ROOM_1_OFFSET .. LEAGUE_ROOM_4_OFFSET, champion P + LEAGUE_CHAMPION_OFFSET.
+//   Kanto after the Kanto title: Lorelei, Bruno, Agatha, Lance _2, champion Blue.
+//   Johto after the Johto title: Will, Koga, Bruno, Karen, Lance (_2 and POSTOBC).
+//   Hoenn after the Hoenn title: Sidney, Phoebe, Glacia, Drake, Wallace _2.
+// Red is not part of any band (fixed levels).
+// Which team comes still depends on the badges and titles, only the levels follow P.
 // P = level of a normal player's strongest Pokemon at the progress step. The step
 // only moves forward: Kanto badges 0-8, Kanto title, Johto badges 0-8, Johto title,
 // Hoenn badges 0-8, Hoenn title (30 steps). A title step and the next region's
@@ -61,11 +70,15 @@
 // =====================================================================
 
 #define REMATCH_LEVEL_BAND           TRUE  // FALSE: rematches keep their fixed levels
-#define REMATCH_BAND_BELOW           6     // ace at least P - 6
-#define REMATCH_BAND_ABOVE           1     // ace at most P - 1
-#define LEADER_REMATCH_BAND_LOW      1     // Kanto leader ace at least P + 1
-#define LEADER_REMATCH_BAND_HIGH     4     // Kanto leader ace at most P + 4
-#define LEAGUE_REMATCH_BAND_LOW      1     // league rematch / Red ace at least P + 1, no upper limit
+#define REMATCH_BAND_BELOW           3     // phone rematch ace at least P - 3
+#define REMATCH_BAND_ABOVE           0     // phone rematch ace at most P
+#define LEADER_REMATCH_BAND_LOW      1     // gym leader rematch ace at least P + 1
+#define LEADER_REMATCH_BAND_HIGH     4     // gym leader rematch ace at most P + 4
+#define LEAGUE_ROOM_1_OFFSET         (-4)  // first Elite Four member: ace at P - 4
+#define LEAGUE_ROOM_2_OFFSET         (-2)  // second: P - 2
+#define LEAGUE_ROOM_3_OFFSET         0     // third: P
+#define LEAGUE_ROOM_4_OFFSET         2     // fourth: P + 2
+#define LEAGUE_CHAMPION_OFFSET       4     // champion: P + 4
 #define REMATCH_BAND_PLAYER_LEVELS            \
 {                                             \
     /* Kanto 0-8 badges, title */             \

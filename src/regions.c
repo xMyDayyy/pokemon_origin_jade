@@ -1,5 +1,6 @@
 #include "global.h"
 #include "regions.h"
+#include "constants/map_groups.h"
 
 
 static const u16 sKantoSubregionMapsecs[KANTO_SUBREGION_COUNT][30] = {
@@ -81,4 +82,17 @@ enum KantoSubRegion GetKantoSubregion(u32 mapSecId)
         }
     }
     return KANTO_SUBREGION_KANTO;
+}
+
+// Origin Jade: TRUE where the GB Player plays the Red/Blue music (gGBSSongTableKanto in
+// sound/song_table.inc, sFanfaresGen1Kanto in src/sound.c). The Johto league uses the
+// Indigo Plateau map section, so GetCurrentRegion calls it Kanto, but it belongs to the
+// Gold/Silver story and keeps the Gold/Silver music.
+bool32 IsGen1MusicArea(void)
+{
+#if IS_HNS
+    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS))
+        return FALSE;
+#endif
+    return GetCurrentRegion() == REGION_KANTO;
 }

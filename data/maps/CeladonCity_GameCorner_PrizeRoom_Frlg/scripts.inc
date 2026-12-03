@@ -21,7 +21,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons::
 CeladonCity_GameCorner_PrizeRoom_EventScript_ChoosePrizeMon::
 	message CeladonCity_GameCorner_PrizeRoom_Text_WhichPrize
 	waitmessage
-	multichoice 11, 0, MULTI_GAME_CORNER_POKEMON_PRIZES, FALSE
+	dynmultichoice 11, 0, FALSE, 6, 0, DYN_MULTICHOICE_CB_NONE, CeladonCity_GameCorner_PrizeRoom_Text_PrizeAbra, CeladonCity_GameCorner_PrizeRoom_Text_PrizeClefairy, CeladonCity_GameCorner_PrizeRoom_Text_PrizeDratini, CeladonCity_GameCorner_PrizeRoom_Text_PrizeScyther, CeladonCity_GameCorner_PrizeRoom_Text_PrizePorygon, CeladonCity_GameCorner_PrizeRoom_Text_PrizeFarfetchd, CeladonCity_GameCorner_PrizeRoom_Text_PrizeLickitung, CeladonCity_GameCorner_PrizeRoom_Text_PrizeMrMime, CeladonCity_GameCorner_PrizeRoom_Text_PrizeNoThanks
 	switch VAR_RESULT
 	case 0, CeladonCity_GameCorner_PrizeRoom_EventScript_Abra
 	case 1, CeladonCity_GameCorner_PrizeRoom_EventScript_Clefairy
@@ -377,6 +377,69 @@ CeladonCity_GameCorner_PrizeRoom_Text_WhichPrize::
 	.string "Welchen Preis hättest du gerne?$"
 #else
 	.string "Which prize would you like?$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeAbra::
+#if GERMAN
+	.string "Abra{CLEAR_TO 0x4B}{FONT_SMALL} 180$"
+#else
+	.string "ABRA{CLEAR_TO 0x4B}{FONT_SMALL} 180$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeClefairy::
+#if GERMAN
+	.string "Piepi{CLEAR_TO 0x4B}{FONT_SMALL} 500$"
+#else
+	.string "CLEFAIRY{CLEAR_TO 0x4B}{FONT_SMALL} 500$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeDratini::
+#if GERMAN
+	.string "Dratini{CLEAR_TO 0x4B}{FONT_SMALL} 2.800$"
+#else
+	.string "DRATINI{CLEAR_TO 0x4B}{FONT_SMALL} 2,800$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeScyther::
+#if GERMAN
+	.string "Sichlor{CLEAR_TO 0x4B}{FONT_SMALL} 5.500$"
+#else
+	.string "SCYTHER{CLEAR_TO 0x4B}{FONT_SMALL} 5,500$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizePorygon::
+#if GERMAN
+	.string "Porygon{CLEAR_TO 0x4B}{FONT_SMALL} 9.999$"
+#else
+	.string "PORYGON{CLEAR_TO 0x4B}{FONT_SMALL} 9,999$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeFarfetchd::
+#if GERMAN
+	.string "Porenta{CLEAR_TO 0x4B}{FONT_SMALL} 1.500$"
+#else
+	.string "FARFETCH'D{CLEAR_TO 0x4B}{FONT_SMALL} 1,500$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeLickitung::
+#if GERMAN
+	.string "Schlurp{CLEAR_TO 0x4B}{FONT_SMALL} 1.800$"
+#else
+	.string "LICKITUNG{CLEAR_TO 0x4B}{FONT_SMALL} 1,800$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeMrMime::
+#if GERMAN
+	.string "Pantimos{CLEAR_TO 0x4B}{FONT_SMALL} 2.000$"
+#else
+	.string "MR. MIME{CLEAR_TO 0x4B}{FONT_SMALL} 2,000$"
+#endif
+
+CeladonCity_GameCorner_PrizeRoom_Text_PrizeNoThanks::
+#if GERMAN
+	.string "Nein, danke$"
+#else
+	.string "NO THANKS$"
 #endif
 
 CeladonCity_GameCorner_PrizeRoom_Text_HereYouGo::

@@ -27,17 +27,8 @@ PokemonLeague_KarensRoom_EventScript_Karen::
 	goto PokemonLeague_KarensRoom_EventScript_KarenOnDefeat
 
 PokemonLeague_KarensRoom_EventScript_KarenRematch::
-	goto_if_unset FLAG_IS_KANTO_CHAMPION, PokemonLeague_KarensRoom_EventScript_KarenRematchStandard
-	@ Origin Jade: team 2 after the Johto title, the post-OBC team once Red is beaten.
-	goto_if_set FLAG_DEFEATED_RED, PokemonLeague_KarensRoom_EventScript_KarenRematchPostOBC
-
-PokemonLeague_KarensRoom_EventScript_KarenRematchStandard::
-	msgbox PokemonLeague_KarensRoom_Text_RematchBefore, MSGBOX_DEFAULT
-	setflag FLAG_TEMP_3
-	setflag FLAG_TEMP_5
-	trainerbattle_no_intro TRAINER_KAREN_2_HNS, PokemonLeague_KarensRoom_Text_Beaten
-	goto PokemonLeague_KarensRoom_EventScript_KarenOnDefeat
-
+	@ Origin Jade: after the Johto title always the strongest team (POSTOBC),
+	@ levels from the room band (GetLeagueRematchRoom).
 PokemonLeague_KarensRoom_EventScript_KarenRematchPostOBC::
 	msgbox PokemonLeague_KarensRoom_Text_RematchBefore, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_3

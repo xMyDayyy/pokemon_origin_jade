@@ -24,7 +24,7 @@ TinTower_1F_EventScript_ShowSuicune::
 	clearflag FLAG_TEMP_1
 	return
 
-@ Suicune at Lv 78.
+@ Suicune at Lv 65.
 @ The LEGEND API records caught / knocked out / fled; this script only hides it for the visit.
 TinTower_1F_EventScript_Suicune::
 	lock
@@ -32,7 +32,7 @@ TinTower_1F_EventScript_Suicune::
 	playmoncry SPECIES_SUICUNE, CRY_MODE_ENCOUNTER
 	delay 40
 	waitmoncry
-	seteventmon SPECIES_SUICUNE, 78
+	seteventmon SPECIES_SUICUNE, 65
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	setvar VAR_0x8004, LEGENDARY_SUICUNE

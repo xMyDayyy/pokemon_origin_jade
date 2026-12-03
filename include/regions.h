@@ -6,6 +6,7 @@
 #include "constants/region_map_sections.h"
 
 enum KantoSubRegion GetKantoSubregion(u32 mapSecId);
+bool32 IsGen1MusicArea(void);
 
 static inline enum Region GetRegionForSectionId(u32 sectionId)
 {

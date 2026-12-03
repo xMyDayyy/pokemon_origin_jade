@@ -1,5 +1,6 @@
 ViridianCity_Frlg_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, ViridianCity_OnTransition
+	map_script MAP_SCRIPT_ON_RESUME, ViridianCity_OnResume
 	.byte 0
 
 ViridianCity_OnTransition::
@@ -8,7 +9,36 @@ ViridianCity_OnTransition::
 	call_if_eq VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 1, ViridianCity_EventScript_SetOldManStandingByRoad
 	call_if_ge VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN, 2, ViridianCity_EventScript_SetOldManNormal
 	call_if_eq VAR_MAP_SCENE_VIRIDIAN_CITY_GYM_DOOR, 0, ViridianCity_EventScript_TryUnlockGym
+	call ViridianCity_EventScript_SetGymClosedTrigger
 	end
+
+@ Also after loading a save made in the city.
+ViridianCity_OnResume::
+	call ViridianCity_EventScript_SetGymClosedTrigger
+	end
+
+@ Origin Jade: Giovanni's gym as in FireRed until he is beaten and has handed over
+@ HM06. Then the gym stays closed until the Hoenn title, afterwards Blue leads it
+@ alone. VAR_RESULT: 0 Giovanni, 1 closed, 2 Blue.
+ViridianCity_EventScript_GetGymState::
+	setvar VAR_RESULT, 0
+	goto_if_unset FLAG_DEFEATED_LEADER_GIOVANNI, Common_EventScript_NopReturn
+	goto_if_unset FLAG_GOT_TM26_FROM_GIOVANNI, Common_EventScript_NopReturn
+	setvar VAR_RESULT, 1
+	goto_if_unset FLAG_IS_HOENN_CHAMPION, Common_EventScript_NopReturn
+	setvar VAR_RESULT, 2
+	return
+
+@ VAR_TEMP_1 = 1 arms the trigger in front of the closed gym door.
+ViridianCity_EventScript_SetGymClosedTrigger::
+	setvar VAR_TEMP_1, 0
+	call ViridianCity_EventScript_GetGymState
+	call_if_eq VAR_RESULT, 1, ViridianCity_EventScript_ArmGymClosedTrigger
+	return
+
+ViridianCity_EventScript_ArmGymClosedTrigger::
+	setvar VAR_TEMP_1, 1
+	return
 
 ViridianCity_EventScript_SetOldManNormal::
 	setvar VAR_OBJ_GFX_ID_0, OBJ_EVENT_GFX_OLD_MAN_1
@@ -50,6 +80,19 @@ ViridianCity_EventScript_GymDoorLocked::
 	releaseall
 	end
 
+ViridianCity_EventScript_GymClosed::
+	lockall
+	textcolor NPC_TEXT_COLOR_NEUTRAL
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	delay 20
+	msgbox ViridianCity_Text_GymClosed
+	closemessage
+	applymovement LOCALID_PLAYER, ViridianCity_Movement_JumpDownLedge
+	waitmovement 0
+	releaseall
+	end
+
 ViridianCity_Movement_JumpDownLedge::
 	walk_down
 	step_end
@@ -67,18 +110,24 @@ ViridianCity_EventScript_TrainerTips2::
 	end
 
 ViridianCity_EventScript_GymSign::
-	call PokemonLeague_EventScript_CheckLeagueChanged
-	goto_if_eq VAR_RESULT, TRUE, ViridianCity_EventScript_GymSignBlue
+	call ViridianCity_EventScript_GetGymState
+	goto_if_eq VAR_RESULT, 2, ViridianCity_EventScript_GymSignBlue
 	msgbox ViridianCity_Text_GymSign, MSGBOX_SIGN
 	end
 
-@ Blue leads the gym after the league change.
+@ Blue leads the gym after the Hoenn title.
 ViridianCity_EventScript_GymSignBlue::
 	msgbox ViridianCity_Text_GymSignBlue, MSGBOX_SIGN
 	end
 
 ViridianCity_EventScript_GymDoor::
+	call ViridianCity_EventScript_GetGymState
+	goto_if_eq VAR_RESULT, 1, ViridianCity_EventScript_GymDoorClosed
 	msgbox ViridianCity_Text_GymDoorsAreLocked, MSGBOX_SIGN
+	end
+
+ViridianCity_EventScript_GymDoorClosed::
+	msgbox ViridianCity_Text_GymClosed, MSGBOX_SIGN
 	end
 
 ViridianCity_EventScript_Boy::
@@ -89,6 +138,8 @@ ViridianCity_EventScript_Boy::
 ViridianCity_EventScript_OldMan::
 	lock
 	faceplayer
+	call ViridianCity_EventScript_GetGymState
+	goto_if_eq VAR_RESULT, 1, ViridianCity_EventScript_OldManGymClosedAgain
 	goto_if_eq VAR_MAP_SCENE_VIRIDIAN_CITY_GYM_DOOR, 1, ViridianCity_EventScript_OldManGymLeaderReturned
 	msgbox ViridianCity_Text_GymClosedWonderWhoLeaderIs
 	closemessage
@@ -99,6 +150,11 @@ ViridianCity_EventScript_OldMan::
 
 ViridianCity_EventScript_OldManGymLeaderReturned::
 	msgbox ViridianCity_Text_ViridiansGymLeaderReturned
+	release
+	end
+
+ViridianCity_EventScript_OldManGymClosedAgain::
+	msgbox ViridianCity_Text_GymClosedAgain
 	release
 	end
 
@@ -165,12 +221,20 @@ ViridianCity_Text_ExplainRadio:
 	.string "hast du unterwegs Radio.\p"
 	.string "Bei Professor Eichs Pokémon-Talk\n"
 	.string "gibt es jede Menge Tipps.\p"
+	.string "Manche Sender wirken sogar auf\n"
+	.string "Pokémon. Die Sender in Johto laufen\l"
+	.string "erst nach dem Quiz im Radioturm und\l"
+	.string "in Hoenn gibt es keinen Empfang.\p"
 	.string "Hör da ruhig mal rein!$"
 #else
 	.string "Put that in your POKéGEAR and\n"
 	.string "you'll have radio on the road.\p"
 	.string "PROF. OAK's POKéMON TALK is full\n"
 	.string "of useful tips.\p"
+	.string "Some stations even affect POKéMON.\n"
+	.string "JOHTO's stations come on after the\l"
+	.string "RADIO TOWER quiz, and there's no\l"
+	.string "reception in HOENN.\p"
 	.string "Give it a listen!$"
 #endif
 
@@ -325,6 +389,18 @@ ViridianCity_Text_GymClosedWonderWhoLeaderIs::
 #else
 	.string "This POKéMON GYM is always closed.\p"
 	.string "I wonder who the LEADER is?$"
+#endif
+
+ViridianCity_Text_GymClosedAgain::
+#if GERMAN
+	.string "Die Arena ist schon wieder\n"
+	.string "geschlossen!\p"
+	.string "Ob sie wohl bald einen neuen\n"
+	.string "Arenaleiter bekommt?$"
+#else
+	.string "The GYM is closed again!\p"
+	.string "I wonder if it'll get a new\n"
+	.string "LEADER soon?$"
 #endif
 
 ViridianCity_Text_ViridiansGymLeaderReturned::
@@ -570,6 +646,18 @@ ViridianCity_Text_GymSignBlue:
 #else
 	.string "VIRIDIAN CITY POKéMON GYM\n"
 	.string "LEADER: {RIVAL}$"
+#endif
+
+ViridianCity_Text_GymClosed::
+#if GERMAN
+	.string "Die Türen der Arena sind\n"
+	.string "verschlossen...\p"
+	.string "An der Tür hängt ein Schild:\n"
+	.string "“Vorübergehend geschlossen.”$"
+#else
+	.string "VIRIDIAN GYM's doors are locked…\p"
+	.string "There's a sign on the door:\n"
+	.string "“TEMPORARILY CLOSED.”$"
 #endif
 
 ViridianCity_Text_GymDoorsAreLocked::

@@ -36,6 +36,8 @@
 #include "constants/trainers.h"
 #include "battle_setup.h"
 #include "lottery_corner.h"
+#include "randomizer.h"
+#include "constants/wild_encounter.h"
 
 #define RADIO_FRAME_BASE_TILE 150
 #define RADIO_FRAME_PALETTE 4
@@ -143,6 +145,7 @@ static void PrintRadioText(struct Pokenav_RadioGfx *gfx, const u8 *text);
 static void ClearRadioText(struct Pokenav_RadioGfx *gfx);
 static void GenerateStationContent(struct Pokenav_Radio *radio, u8 station);
 static void GenerateOPTSegment(struct Pokenav_Radio *radio);
+static u32 WrapDexTextIntoLines(struct Pokenav_Radio *radio, const u8 *text, u32 *n, u32 *buf);
 static void GeneratePokemonMusicContent(struct Pokenav_Radio *radio, u32 *n, u32 *buf, bool32 isBen);
 
 static const u16 sRadioUI_Pal[] = INCBIN_U16("graphics/pokenav/hns/radio/ui.gbapal");
@@ -236,6 +239,92 @@ static const struct OPTRouteEntry sOPTRoutesKanto[] =
     { MAP_GROUP(MAP_ROUTE24), MAP_NUM(MAP_ROUTE24) },
     { MAP_GROUP(MAP_ROUTE25), MAP_NUM(MAP_ROUTE25) },
 };
+
+// Origin Jade: areas where Oak's Pokemon Talk names a Pokemon the player has not caught
+// yet. An area counts once its flag is set (0: from the start), so only places the
+// player has reached are named.
+struct OPTAreaEntry
+{
+    u8 mapGroup;
+    u8 mapNum;
+    u16 flag;
+};
+
+#define OPT_AREA(map, flag) { MAP_GROUP(map), MAP_NUM(map), flag }
+
+static const struct OPTAreaEntry sOPTAreasKanto[] =
+{
+    OPT_AREA(MAP_ROUTE1,                0),
+    OPT_AREA(MAP_ROUTE2,                FLAG_WORLD_MAP_VIRIDIAN_CITY),
+    OPT_AREA(MAP_ROUTE22,               FLAG_WORLD_MAP_VIRIDIAN_CITY),
+    OPT_AREA(MAP_VIRIDIAN_FOREST,       FLAG_WORLD_MAP_VIRIDIAN_FOREST),
+    OPT_AREA(MAP_ROUTE3,                FLAG_BADGE01_GET),  // Pewter blocks the way east until Brock
+    OPT_AREA(MAP_MT_MOON_1F,            FLAG_WORLD_MAP_MT_MOON_1F),
+    OPT_AREA(MAP_ROUTE4,                FLAG_WORLD_MAP_ROUTE4_POKEMON_CENTER_1F),
+    OPT_AREA(MAP_ROUTE24,               FLAG_WORLD_MAP_CERULEAN_CITY),
+    OPT_AREA(MAP_ROUTE25,               FLAG_WORLD_MAP_CERULEAN_CITY),
+    OPT_AREA(MAP_ROUTE5,                FLAG_WORLD_MAP_CERULEAN_CITY),
+    OPT_AREA(MAP_ROUTE6,                FLAG_WORLD_MAP_VERMILION_CITY),
+    OPT_AREA(MAP_ROUTE11,               FLAG_WORLD_MAP_VERMILION_CITY),
+    OPT_AREA(MAP_DIGLETTS_CAVE_B1F,     FLAG_WORLD_MAP_DIGLETTS_CAVE_B1F),
+    OPT_AREA(MAP_ROUTE9,                FLAG_WORLD_MAP_ROUTE10_POKEMON_CENTER_1F),
+    OPT_AREA(MAP_ROUTE10,               FLAG_WORLD_MAP_ROUTE10_POKEMON_CENTER_1F),
+    OPT_AREA(MAP_ROCK_TUNNEL_1F,        FLAG_WORLD_MAP_ROCK_TUNNEL_1F),
+    OPT_AREA(MAP_ROUTE8,                FLAG_WORLD_MAP_LAVENDER_TOWN),
+    OPT_AREA(MAP_ROUTE7,                FLAG_WORLD_MAP_CELADON_CITY),
+    OPT_AREA(MAP_POKEMON_TOWER_3F,      FLAG_RESCUED_MR_FUJI),
+    OPT_AREA(MAP_ROUTE12,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE13,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE14,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE15,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE16,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE17,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_ROUTE18,               FLAG_WORLD_MAP_FUCHSIA_CITY),
+    OPT_AREA(MAP_SAFARI_ZONE_CENTER,    FLAG_WORLD_MAP_SAFARI_ZONE_CENTER),
+    OPT_AREA(MAP_POWER_PLANT,           FLAG_WORLD_MAP_POWER_PLANT),
+    OPT_AREA(MAP_SEAFOAM_ISLANDS_1F,    FLAG_WORLD_MAP_SEAFOAM_ISLANDS_1F),
+    OPT_AREA(MAP_POKEMON_MANSION_1F,    FLAG_WORLD_MAP_POKEMON_MANSION_1F),
+    OPT_AREA(MAP_ROUTE21_NORTH,         FLAG_WORLD_MAP_CINNABAR_ISLAND),
+    OPT_AREA(MAP_ROUTE23,               FLAG_WORLD_MAP_VICTORY_ROAD_1F),
+    OPT_AREA(MAP_VICTORY_ROAD_1F_FRLG,  FLAG_WORLD_MAP_VICTORY_ROAD_1F),
+    OPT_AREA(MAP_CERULEAN_CAVE_1F,      FLAG_WORLD_MAP_CERULEAN_CAVE_1F),
+};
+
+static const struct OPTAreaEntry sOPTAreasJohto[] =
+{
+    OPT_AREA(MAP_ROUTE29_HNS,               0),
+    OPT_AREA(MAP_ROUTE46_HNS,               FLAG_VISITED_CHERRYGROVE_CITY),
+    OPT_AREA(MAP_ROUTE30_HNS,               FLAG_VISITED_CHERRYGROVE_CITY),
+    OPT_AREA(MAP_ROUTE31_HNS,               FLAG_VISITED_CHERRYGROVE_CITY),
+    OPT_AREA(MAP_DARK_CAVE_SOUTH_SIDE_HNS,  FLAG_VISITED_VIOLET_CITY),
+    OPT_AREA(MAP_SPROUT_TOWER_2F_HNS,       FLAG_VISITED_VIOLET_CITY),
+    OPT_AREA(MAP_ROUTE32_HNS,               FLAG_VISITED_VIOLET_CITY),
+    OPT_AREA(MAP_RUINS_OF_ALPH_OUTSIDE_HNS, FLAG_VISITED_VIOLET_CITY),
+    OPT_AREA(MAP_UNION_CAVE_1F_HNS,         FLAG_VISITED_AZALEA_TOWN),
+    OPT_AREA(MAP_ROUTE33_HNS,               FLAG_VISITED_AZALEA_TOWN),
+    OPT_AREA(MAP_SLOWPOKE_WELL_B1F_HNS,     FLAG_VISITED_AZALEA_TOWN),
+    OPT_AREA(MAP_ILEX_FOREST_HNS,           FLAG_VISITED_GOLDENROD_CITY),
+    OPT_AREA(MAP_ROUTE34_HNS,               FLAG_VISITED_GOLDENROD_CITY),
+    OPT_AREA(MAP_ROUTE35_HNS,               FLAG_VISITED_GOLDENROD_CITY),
+    OPT_AREA(MAP_NATIONAL_PARK_NORMAL_HNS,  FLAG_VISITED_GOLDENROD_CITY),
+    OPT_AREA(MAP_ROUTE36_HNS,               FLAG_VISITED_GOLDENROD_CITY),
+    OPT_AREA(MAP_ROUTE37_HNS,               FLAG_VISITED_ECRUTEAK_CITY),
+    OPT_AREA(MAP_BURNED_TOWER_1F_HNS,       FLAG_VISITED_ECRUTEAK_CITY),
+    OPT_AREA(MAP_ROUTE38_HNS,               FLAG_VISITED_OLIVINE_CITY),
+    OPT_AREA(MAP_ROUTE39_HNS,               FLAG_VISITED_OLIVINE_CITY),
+    OPT_AREA(MAP_ROUTE47_HNS,               FLAG_VISITED_CIANWOOD_CITY),
+    OPT_AREA(MAP_ROUTE48_HNS,               FLAG_VISITED_CIANWOOD_CITY),
+    OPT_AREA(MAP_CLIFF_EDGE_CAVE_HNS,       FLAG_VISITED_CIANWOOD_CITY),
+    OPT_AREA(MAP_ROUTE42_HNS,               FLAG_VISITED_MAHOGANY_TOWN),
+    OPT_AREA(MAP_MT_MORTAR_1F_SOUTH_HNS,    FLAG_VISITED_MAHOGANY_TOWN),
+    OPT_AREA(MAP_ROUTE43_HNS,               FLAG_VISITED_LAKE_OF_RAGE),
+    OPT_AREA(MAP_ROUTE44_HNS,               FLAG_VISITED_BLACKTHORN_CITY),
+    OPT_AREA(MAP_ICE_PATH_1F_HNS,           FLAG_VISITED_BLACKTHORN_CITY),
+    OPT_AREA(MAP_ROUTE45_HNS,               FLAG_VISITED_BLACKTHORN_CITY),
+    OPT_AREA(MAP_DARK_CAVE_NORTH_SIDE_HNS,  FLAG_VISITED_BLACKTHORN_CITY),
+};
+
+#undef OPT_AREA
 
 // Day-of-week name table
 static const u8 *const sDayOfWeekNames[] =
@@ -502,6 +591,180 @@ static u32 PickOPTReport(void)
     return OPT_REPORT_CLEFAIRY;
 }
 
+// Origin Jade: Oak names a Pokemon the player has not caught yet, with the place and the
+// times of day it appears there. Falls back to a random route Pokemon (Crystal) when
+// nothing in the region is missing.
+#define OPT_TOD_ALL ((1 << TIMES_OF_DAY_COUNT) - 1)
+
+struct OPTMissingMon
+{
+    u16 species;
+    u8 mapGroup;
+    u8 mapNum;
+    u8 timeMask;
+};
+
+static const struct WildPokemonHeader *FindOPTWildHeader(u8 mapGroup, u8 mapNum)
+{
+    u32 i;
+    for (i = 0; gWildMonHeaders[i].mapGroup != MAP_GROUP(MAP_UNDEFINED); i++)
+    {
+        if (gWildMonHeaders[i].mapGroup == mapGroup && gWildMonHeaders[i].mapNum == mapNum)
+            return &gWildMonHeaders[i];
+    }
+    return NULL;
+}
+
+// Same table choice as GetTimeOfDayForEncounters (src/wild_encounter.c).
+static const struct WildPokemonInfo *GetOPTLandInfo(const struct WildPokemonHeader *header, enum TimeOfDay timeOfDay)
+{
+    const struct WildPokemonInfo *info = header->encounterTypes[timeOfDay].landMonsInfo;
+    if (info == NULL)
+        info = header->encounterTypes[OW_TIME_OF_DAY_FALLBACK].landMonsInfo;
+    if (info == NULL || info->wildPokemon == NULL)
+        return NULL;
+    return info;
+}
+
+// FALSE when the randomizer rolls a new species for every encounter.
+static bool32 CanOPTNameWildSpecies(void)
+{
+#if RANDOMIZER_AVAILABLE
+    if (RandomizerFeatureEnabled(RANDOMIZE_WILD_MON) && !gSaveBlock3Ptr->challengeSettings.tx_Random_MapBased)
+        return FALSE;
+#endif
+    return TRUE;
+}
+
+static u16 GetOPTSlotSpecies(const struct WildPokemonInfo *info, u8 mapGroup, u8 mapNum, u32 slot)
+{
+    u16 species = info->wildPokemon[slot].species;
+#if RANDOMIZER_AVAILABLE
+    species = RandomizeWildEncounter(species, mapNum, mapGroup, WILD_AREA_LAND, slot);
+#endif
+    return species;
+}
+
+static bool32 IsOPTMissingSpecies(u16 species)
+{
+    if (species == SPECIES_NONE)
+        return FALSE;
+    return !GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT);
+}
+
+static u8 GetOPTTimeMask(const struct WildPokemonHeader *header, u16 species)
+{
+    enum TimeOfDay timeOfDay;
+    u32 slot;
+    u8 mask = 0;
+
+    for (timeOfDay = TIME_MORNING; timeOfDay < TIMES_OF_DAY_COUNT; timeOfDay++)
+    {
+        const struct WildPokemonInfo *info = GetOPTLandInfo(header, timeOfDay);
+        if (info == NULL)
+            continue;
+        for (slot = 0; slot < LAND_WILD_COUNT; slot++)
+        {
+            if (GetOPTSlotSpecies(info, header->mapGroup, header->mapNum, slot) == species)
+            {
+                mask |= 1 << timeOfDay;
+                break;
+            }
+        }
+    }
+    return mask;
+}
+
+// Picks one wild slot (area, time of day, slot) with a missing species, so common
+// Pokemon come up more often than rare ones.
+static bool32 PickOPTMissingMon(struct OPTMissingMon *out)
+{
+    bool32 inKanto = IsPlayerInKanto();
+    const struct OPTAreaEntry *areas = inKanto ? sOPTAreasKanto : sOPTAreasJohto;
+    u32 numAreas = inKanto ? ARRAY_COUNT(sOPTAreasKanto) : ARRAY_COUNT(sOPTAreasJohto);
+    u32 pass, i, slot, count = 0, pick = 0;
+    enum TimeOfDay timeOfDay;
+
+    if (!CanOPTNameWildSpecies())
+        return FALSE;
+
+    for (pass = 0; pass < 2; pass++)
+    {
+        for (i = 0; i < numAreas; i++)
+        {
+            const struct WildPokemonHeader *header;
+
+            if (areas[i].flag != 0 && !FlagGet(areas[i].flag))
+                continue;
+            header = FindOPTWildHeader(areas[i].mapGroup, areas[i].mapNum);
+            if (header == NULL)
+                continue;
+            for (timeOfDay = TIME_MORNING; timeOfDay < TIMES_OF_DAY_COUNT; timeOfDay++)
+            {
+                const struct WildPokemonInfo *info = GetOPTLandInfo(header, timeOfDay);
+                if (info == NULL)
+                    continue;
+                for (slot = 0; slot < LAND_WILD_COUNT; slot++)
+                {
+                    u16 species = GetOPTSlotSpecies(info, areas[i].mapGroup, areas[i].mapNum, slot);
+                    if (!IsOPTMissingSpecies(species))
+                        continue;
+                    if (pass == 0)
+                    {
+                        count++;
+                    }
+                    else if (pick-- == 0)
+                    {
+                        out->species = species;
+                        out->mapGroup = areas[i].mapGroup;
+                        out->mapNum = areas[i].mapNum;
+                        out->timeMask = GetOPTTimeMask(header, species);
+                        return TRUE;
+                    }
+                }
+            }
+        }
+        if (count == 0)
+            return FALSE;
+        pick = Random() % count;
+    }
+    return FALSE;
+}
+
+static void AppendOPTTimes(u8 *dst, u8 timeMask)
+{
+    static const u8 *const sTimeNames[TIMES_OF_DAY_COUNT] =
+    {
+        [TIME_MORNING] = sRadioText_OPT_TimeMorning,
+        [TIME_DAY]     = sRadioText_OPT_TimeDay,
+        [TIME_EVENING] = sRadioText_OPT_TimeEvening,
+        [TIME_NIGHT]   = sRadioText_OPT_TimeNight,
+    };
+    u32 i, left = 0;
+
+    if ((timeMask & OPT_TOD_ALL) == OPT_TOD_ALL || timeMask == 0)
+    {
+        StringAppend(dst, sRadioText_OPT_TimeAny);
+        return;
+    }
+    for (i = 0; i < TIMES_OF_DAY_COUNT; i++)
+    {
+        if (timeMask & (1 << i))
+            left++;
+    }
+    for (i = 0; i < TIMES_OF_DAY_COUNT; i++)
+    {
+        if (!(timeMask & (1 << i)))
+            continue;
+        StringAppend(dst, sTimeNames[i]);
+        left--;
+        if (left == 1)
+            StringAppend(dst, sRadioText_OPT_TimeAnd);
+        else if (left > 1)
+            StringAppend(dst, sRadioText_OPT_TimeComma);
+    }
+}
+
 static void GenerateOPTSegment(struct Pokenav_Radio *radio)
 {
     u32 n = 0;
@@ -518,14 +781,24 @@ static void GenerateOPTSegment(struct Pokenav_Radio *radio)
 
     case OPT_PHASE_POKEMON:
     {
-        bool32 inKanto = IsPlayerInKanto();
-        const struct OPTRouteEntry *routes = inKanto ? sOPTRoutesKanto : sOPTRoutes;
-        u32 routeIdx = Random() % (inKanto ? ARRAY_COUNT(sOPTRoutesKanto) : NUM_OPT_ROUTES);
-        u8 mg = routes[routeIdx].mapGroup;
-        u8 mn = routes[routeIdx].mapNum;
-        u16 species = PickWildSpeciesFromRoute(mg, mn);
-        const u8 *speciesName = GetSpeciesName(species);
-        const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(mg, mn);
+        struct OPTMissingMon missing;
+        bool32 named = PickOPTMissingMon(&missing);
+        u16 species;
+        const u8 *speciesName;
+        const struct MapHeader *header;
+
+        if (!named)
+        {
+            bool32 inKanto = IsPlayerInKanto();
+            const struct OPTRouteEntry *routes = inKanto ? sOPTRoutesKanto : sOPTRoutes;
+            u32 routeIdx = Random() % (inKanto ? ARRAY_COUNT(sOPTRoutesKanto) : NUM_OPT_ROUTES);
+            missing.mapGroup = routes[routeIdx].mapGroup;
+            missing.mapNum = routes[routeIdx].mapNum;
+            missing.species = PickWildSpeciesFromRoute(missing.mapGroup, missing.mapNum);
+        }
+        species = missing.species;
+        speciesName = GetSpeciesName(species);
+        header = Overworld_GetMapHeaderByGroupAndId(missing.mapGroup, missing.mapNum);
 
         // "OAK: Bayleef"
         dst = radio->lineBuffers[buf];
@@ -533,25 +806,27 @@ static void GenerateOPTSegment(struct Pokenav_Radio *radio)
         StringAppend(dst, speciesName);
         radio->lines[n++] = radio->lineBuffers[buf++];
 
-        // "may be seen around Route 29."
-        dst = radio->lineBuffers[buf];
-        StringCopy(dst, sRadioText_OPT_SeenAround);
+        // "may be seen around Route 29." (missing Pokemon: "... Route 29 at night.")
         {
-            u8 *end = dst + StringLength(dst);
-            *end++ = CHAR_SPACE;
-            *end = EOS;
-        }
-        {
+            u8 *text = gStringVar4;
             u8 mapNameBuf[24];
+
+            StringCopy(text, sRadioText_OPT_SeenAround);
+            StringAppend(text, gText_Space);
             GetMapName(mapNameBuf, header->regionMapSectionId, 0);
-            StringAppend(dst, mapNameBuf);
+            StringAppend(text, mapNameBuf);
+            if (named)
+            {
+                StringAppend(text, sRadioText_OPT_TimeSep);
+                AppendOPTTimes(text, missing.timeMask);
+            }
+            {
+                u8 *end = text + StringLength(text);
+                *end++ = CHAR_PERIOD;
+                *end = EOS;
+            }
+            WrapDexTextIntoLines(radio, text, &n, &buf);
         }
-        {
-            u8 *end = dst + StringLength(dst);
-            *end++ = CHAR_PERIOD;
-            *end = EOS;
-        }
-        radio->lines[n++] = radio->lineBuffers[buf++];
 
         // "MARY: Bayleef's"
         dst = radio->lineBuffers[buf];
@@ -983,17 +1258,38 @@ static void GenerateStationContent(struct Pokenav_Radio *radio, u8 station)
 bool32 PokenavCallback_Init_Radio(void)
 {
     struct Pokenav_Radio *radio = AllocSubstruct(POKENAV_SUBSTRUCT_RADIO, sizeof(struct Pokenav_Radio));
+    u16 radioMusic = GetRadioStationMusic();
+    u16 dial = VarGet(VAR_RADIO_DIAL);
+    u32 dialPos = (dial & 0xFF) - 1;
+    u32 station = dial >> 8;
+
     if (!radio)
         return FALSE;
 
     radio->callback = HandleRadioInput;
     radio->tuningPos = RADIO_TUNING_MIN;
+    radio->tuneDelay = 0;
     radio->currentStation = RADIO_STATION_NONE;
     radio->numLines = 0;
     radio->currentLine = 0;
     radio->scrollTimer = 0;
     radio->needsScroll = FALSE;
-    radio->currentMusic = GetCurrLocationDefaultMusic();
+    radio->currentMusic = GetCurrentMapMusic();
+    // Origin Jade: with the radio on, the dial opens on the playing station
+    // (VAR_RADIO_DIAL), also where the station cannot be tuned in again. One step
+    // to either side turns the radio off.
+    if (radioMusic != 0 && (dial & 0xFF) != 0 && dialPos <= RADIO_TUNING_MAX
+     && station != RADIO_STATION_NONE && station < NUM_RADIO_STATIONS)
+    {
+        radio->tuningPos = dialPos;
+        radio->currentStation = station;
+        GenerateStationContent(radio, station);
+        if (radio->currentMusic != radioMusic)
+        {
+            PlayNewMapMusic(radioMusic);
+            radio->currentMusic = radioMusic;
+        }
+    }
     return TRUE;
 }
 
@@ -1009,19 +1305,31 @@ u32 GetRadioCallback(void)
     return radio->callback();
 }
 
+// Origin Jade: closing the radio on a station turns the radio on, it then plays on every
+// map until it is closed with the dial off a station ("- - - -"), which turns it off.
+// See Overworld_GetRadioMusic (overworld.c) for the music that still wins over it.
 void FreeRadioSubstruct1(void)
 {
     struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
-    // Origin Jade: radio music is kept in gRadioMapMusic (event_data.c).
-    if (radio->currentStation == RADIO_STATION_NONE)
+
+    if (radio->currentStation == RADIO_STATION_NONE || radio->currentMusic == 0)
     {
-        gRadioMapMusic = 0;
-        PlayNewMapMusic(GetCurrLocationDefaultMusic());
+        VarSet(VAR_RADIO_MUSIC, 0);
+        VarSet(VAR_RADIO_DIAL, 0);
     }
     else
     {
-        gRadioMapMusic = GetCurrentMapMusic();
+        u16 music = radio->currentMusic;
+
+        // The jingle of the Oak's talk interlude is not the station's song, the
+        // programme goes on with its own music.
+        if (music == MUS_HG_RADIO_JINGLE && radio->currentStation != RADIO_STATION_LUCKY_CHANNEL)
+            music = sRadioStationMusic[radio->currentStation];
+        VarSet(VAR_RADIO_MUSIC, music);
+        VarSet(VAR_RADIO_DIAL, (radio->currentStation << 8) | (radio->tuningPos + 1));
     }
+    // The map music returns where the radio is off or the map keeps its own music.
+    Overworld_PlaySpecialMapMusic();
     FreePokenavSubstruct(POKENAV_SUBSTRUCT_RADIO);
 }
 
@@ -1070,8 +1378,11 @@ static bool8 IsStationAvailable(u8 station)
     // Origin Jade: Kanto stations need only the radio card.
     case RADIO_STATION_PLACES_AND_PEOPLE:
     case RADIO_STATION_LETS_ALL_SING:
-    case RADIO_STATION_POKE_FLUTE:
         return IsPlayerInKanto();
+
+    // Origin Jade: Mr. Fuji tunes the radio to the Poke Flute channel (it replaces the item).
+    case RADIO_STATION_POKE_FLUTE:
+        return IsPlayerInKanto() && FlagGet(FLAG_GOT_POKE_FLUTE);
 
     default:
         return TRUE;
@@ -1271,6 +1582,7 @@ static bool32 GetCurrentRadioLoopedTaskActive(void)
 static u32 LoopedTask_OpenRadio(s32 state)
 {
     struct Pokenav_RadioGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO_GFX);
+    struct Pokenav_Radio *radio = GetSubstructPtr(POKENAV_SUBSTRUCT_RADIO);
     switch (state)
     {
     case 0:
@@ -1302,7 +1614,7 @@ static u32 LoopedTask_OpenRadio(s32 state)
         }
         gfx->stationNameWindowId = AddWindow(&sStationNameWindowTemplate);
         PutWindowTilemap(gfx->stationNameWindowId);
-        PrintStationName(gfx, RADIO_STATION_NONE);
+        PrintStationName(gfx, radio->currentStation);
         gfx->radioTextWindowId = AddWindow(&sRadioTextWindowTemplate);
         LoadPalette(gStandardMenuPalette, BG_PLTT_ID(RADIO_TEXT_PALETTE), PLTT_SIZE_4BPP);
         LoadUserWindowBorderGfx(gfx->radioTextWindowId, RADIO_FRAME_BASE_TILE, BG_PLTT_ID(RADIO_FRAME_PALETTE));
@@ -1310,6 +1622,12 @@ static u32 LoopedTask_OpenRadio(s32 state)
         FillWindowPixelBuffer(gfx->radioTextWindowId, PIXEL_FILL(1));
         PutWindowTilemap(gfx->radioTextWindowId);
         CopyWindowToVram(gfx->radioTextWindowId, COPYWIN_FULL);
+        // Origin Jade: the playing station's programme (PokenavCallback_Init_Radio).
+        if (radio->numLines > 0)
+        {
+            PrintRadioText(gfx, radio->lines[0]);
+            radio->needsScroll = TRUE;
+        }
         CopyBgTilemapBufferToVram(1);
         ShowBg(0);
         ShowBg(1);

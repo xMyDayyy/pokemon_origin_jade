@@ -8,6 +8,7 @@
 #include "constants/cries.h"
 #include "constants/songs.h"
 #include "task.h"
+#include "regions.h"
 #include "test_runner.h"
 #include "event_data.h"
 #include "load_save.h"
@@ -90,6 +91,20 @@ static const struct Fanfare sFanfaresHnS[] = {
     [FANFARE_HG_BUG_CONTEST_2ND]  = { MUS_HG_BUG_CONTEST_2ND_PLACE, 186 },
     [FANFARE_HG_BUG_CONTEST_3RD]  = { MUS_HG_BUG_CONTEST_3RD_PLACE,  84 },
     [FANFARE_HG_OBTAIN_EGG]       = { MUS_HG_OBTAIN_EGG,            131 },
+};
+// Origin Jade: with the GB Player on, Kanto plays the Red/Blue fanfares from
+// gGBSSongTableKanto (sound/song_table.inc). The wait is their own length in
+// frames plus a few frames, so the BGM comes back right after them. Rows
+// without a song keep the HnS fanfare.
+static const struct Fanfare sFanfaresGen1Kanto[] = {
+    [FANFARE_LEVEL_UP]            = { MUS_HG_LEVEL_UP,          136 },
+    [FANFARE_OBTAIN_ITEM]         = { MUS_HG_OBTAIN_ITEM,        76 },
+    [FANFARE_EVOLVED]             = { MUS_EVOLVED,              184 },
+    [FANFARE_OBTAIN_TMHM]         = { MUS_HG_OBTAIN_TMHM,        76 },
+    [FANFARE_HEAL]                = { MUS_HG_HEAL,              139 },
+    [FANFARE_RG_POKE_FLUTE]       = { MUS_RG_POKE_FLUTE,        580 },
+    [FANFARE_RG_OBTAIN_KEY_ITEM]  = { MUS_HG_OBTAIN_KEY_ITEM,   124 },
+    [FANFARE_RG_DEX_RATING]       = { MUS_RG_DEX_RATING,        144 },
 };
 #endif
 
@@ -231,6 +246,12 @@ void PlayFanfareByFanfareNum(u8 fanfareNum)
 #if IS_HNS
     songNum = sFanfaresHnS[fanfareNum].songNum;
     sFanfareCounter = sFanfaresHnS[fanfareNum].duration;
+    if (isGBSEnabled && fanfareNum < ARRAY_COUNT(sFanfaresGen1Kanto)
+     && sFanfaresGen1Kanto[fanfareNum].songNum != MUS_DUMMY && IsGen1MusicArea())
+    {
+        songNum = sFanfaresGen1Kanto[fanfareNum].songNum;
+        sFanfareCounter = sFanfaresGen1Kanto[fanfareNum].duration;
+    }
 #else
     songNum = sFanfares[fanfareNum].songNum;
     sFanfareCounter = sFanfares[fanfareNum].duration;

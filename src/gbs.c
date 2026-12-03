@@ -31,6 +31,7 @@ static void UpdateStereoPan(struct GBSTrack *track);
 static void UpdateDutyEnvelopeVelocity(struct GBSTrack *track, vu8 *lengthDuty, vu8 *envelopeVelocity);
 static void LoadWavePattern(struct GBSTrack *track, int patternID);
 static inline bool32 IsM4AUsingCGBChannel(int channel);
+static bool32 IsM4AUsingAnyCGBChannel(void);
 static u32 GetMasterVolumeFromFade(u32 volX);
 static u16 CalculateNoteLength(u8 noteUnitLength, u16 tempo, u8 length, u16 previousLeftover);
 static u16 CalculatePitch(u8 note, s8 keyShift, u8 octave);
@@ -774,6 +775,19 @@ bool32 GBSMain(struct MusicPlayerInfo *info, struct MusicPlayerTrack *track)
     }
 
     masterVolume = GetMasterVolumeFromFade(track->volX);
+    // NR50 is one master volume for all four PSG channels, so it also scales m4a's
+    // PSG sound effects (door, stairs, menu select). While one of them is playing,
+    // keep NR50 at full or it plays two steps quiet, and near silent during a fade.
+    // A fading GB track would jump back to full along with it, so mute its channel
+    // in NR51 instead. UpdateStereoPan restores the bits on the channel's next note.
+    if (IsM4AUsingAnyCGBChannel())
+    {
+        if (masterVolume != 0x77 && !gbsTrack->isSFXChannel
+         && !IsM4AUsingCGBChannel(gbsTrack->channelID - 1))
+            soundControl[1] &= ~SOUND_INFO_PTR->cgbChans[gbsTrack->channelID - 1].panMask;
+        soundControl[0] = 0x77;
+        return success;
+    }
     // Ensure we're not stepping on m4a's toes by checking for default volume and channel usage
     if ((masterVolume == 0x77) && (gUsedCGBChannels == 0) && gbsTrack->volumeChange)
     {
@@ -862,6 +876,18 @@ static inline bool32 IsM4AUsingCGBChannel(int channel)
     // set by the M4A CGB handler; it manages ownership through cgbChans[].statusFlags.
     struct SoundInfo *soundInfo = SOUND_INFO_PTR;
     return !!(soundInfo->cgbChans[channel].statusFlags & SOUND_CHANNEL_SF_ON);
+}
+
+static bool32 IsM4AUsingAnyCGBChannel(void)
+{
+    int i;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (IsM4AUsingCGBChannel(i))
+            return TRUE;
+    }
+    return FALSE;
 }
 
 // volX is m4a's 0..64 fade scalar: 0 is silent, 64 is full. Do not special-case 0
